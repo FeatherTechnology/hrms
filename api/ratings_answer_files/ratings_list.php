@@ -45,7 +45,7 @@ $branch_id = $deptData['branch_id'] ?? '';
 
 /* Get Active Ratings */
 $stmt = $pdo->prepare("
-    SELECT rt.id, rt.rating_title
+    SELECT rt.id, rt.rating_title, rt.rating_description
     FROM rating_titles rt
     WHERE rt.company_id = :company_id
       AND rt.rating_status = :rating_status
@@ -74,6 +74,12 @@ if ($stmt->rowCount() > 0) {
 
         // Serial Number
         $row['sno'] = $i + 1;
+
+        if (!empty($row['rating_description'])) {
+            $row['info'] = "<a href='#' class='description' data-toggle='modal' data-target='#descriptionModal' data-description='" . htmlspecialchars($row['rating_description'], ENT_QUOTES) . "'>
+                             <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
+                            </a>";
+        }
 
         /* Check Whether Already Answered */
         $checkStmt = $pdo->prepare("

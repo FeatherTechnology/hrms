@@ -41,11 +41,11 @@ $deptData = $deptStmt->fetch(PDO::FETCH_ASSOC);
 $department = $deptData['department'] ?? '';
 $company_id = $deptData['company_id'] ?? '';
 $branch_id = $deptData['branch_id'] ?? '';
-$selection_tye_arr =[1 =>'Single Selection',2 => 'Multiple Selection'];
+$selection_tye_arr = [1 => 'Single Selection', 2 => 'Multiple Selection'];
 
 /* Get Active Polls */
 $stmt = $pdo->prepare("
-    SELECT pt.id, pt.poll_title,pt.selection_type
+    SELECT pt.id, pt.poll_title,pt.selection_type,pt.poll_description
     FROM poll_titles pt
     WHERE pt.company_id = :company_id
       AND pt.poll_status = :poll_status
@@ -86,7 +86,12 @@ if ($stmt->rowCount() > 0) {
             $row['id'],
             $user_id
         ]);
-         $row['selection_type'] = $selection_tye_arr[$row['selection_type']];
+        $row['selection_type'] = $selection_tye_arr[$row['selection_type']];
+        if (!empty($row['poll_description'])) {
+            $row['info'] = "<a href='#' class='description' data-toggle='modal' data-target='#descriptionModal' data-description='" . htmlspecialchars($row['poll_description'], ENT_QUOTES) . "'>
+                              <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
+                            </a>";
+        }
 
         $alreadyAnswered = $checkStmt->rowCount();
 

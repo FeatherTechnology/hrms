@@ -74,6 +74,14 @@ $(document).ready(function () {
     getLocationAccessTable(company_id, branch_id, department_id);
   });
 
+  
+  $(document).on("click", ".loc_reason", function (e) {
+    e.preventDefault();
+    let reason = $(this).data("reason") || "";
+    $("#loc_reason").val(reason);
+  });
+
+
   /* --- Edit Location Access --- */
   $(document).on("click", ".locationActionBtn", function () {
     let id = $(this).data("id"); // Get value attribute
@@ -348,6 +356,7 @@ function getLocationMappingTable(staff_profile_id) {
         "from_date",
         "to_date",
         "no_of_days",
+        "info",
         "lattitude_longitude",
         "action",
       ];

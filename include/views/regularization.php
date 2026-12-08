@@ -1,5 +1,5 @@
 <div class="row gutters">
-        <script type="text/javascript" src="https://unpkg.com/vis-timeline@latest/standalone/umd/vis-timeline-graph2d.min.js"></script>
+    <script type="text/javascript" src="https://unpkg.com/vis-timeline@latest/standalone/umd/vis-timeline-graph2d.min.js"></script>
     <link href="https://unpkg.com/vis-timeline@latest/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
     <style>
         /* This creates the dark vertical border next to the names */
@@ -61,6 +61,139 @@
         .attendance-chart-modal {
             width: 75%;
             max-width: 1500px;
+        }
+
+        .attendance-chart-modal {
+            max-width: 1000px;
+            width: 95%;
+        }
+
+        .attendance-chart-header {
+            background: linear-gradient(135deg, #1d5c99, #2878c7);
+            color: #fff;
+        }
+
+        .attendance-chart-header .close {
+            color: #fff;
+            opacity: 1;
+        }
+
+        .attendance-chart-month {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #245b91;
+            margin-bottom: 20px;
+        }
+
+        .attendance-summary-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .attendance-summary-card {
+            padding: 15px 18px;
+            border-radius: 10px;
+            border: 1px solid #dee5ed;
+            background: #f8fafc;
+        }
+
+        .attendance-summary-card .summary-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #586779;
+        }
+
+        .attendance-summary-card .summary-value {
+            font-size: 26px;
+            font-weight: 700;
+            margin-top: 5px;
+            color: #26384a;
+        }
+
+        .attendance-summary-card .summary-percentage {
+            font-size: 13px;
+            margin-top: 3px;
+            color: #667788;
+        }
+
+        .attendance-summary-card.calendar {
+            background: #eaf3ff;
+            border-color: #b8d5f7;
+        }
+
+        .attendance-summary-card.present {
+            background: #e8f8ee;
+            border-color: #b4e5c6;
+        }
+
+        .attendance-summary-card.weekoff {
+            background: #f1ebff;
+            border-color: #d4c1f7;
+        }
+
+        .attendance-summary-card.holiday {
+            background: #fff3e6;
+            border-color: #ffd2a6;
+        }
+
+        .attendance-summary-card.lop {
+            background: #ffecef;
+            border-color: #f5c0cc;
+        }
+
+        .attendance-summary-card.payable {
+            background: #e5f7f3;
+            border-color: #a9e2d5;
+        }
+
+        .attendance-summary-card.paidleave {
+            background: #e5f5f8;
+            border-color: #b5e0e8;
+        }
+
+        .attendance-chart-container {
+            padding: 20px;
+            border: 1px solid #e1e7ef;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .attendance-chart-title {
+            font-weight: 700;
+            color: #2d4968;
+            margin-bottom: 20px;
+        }
+
+        .attendance-chart-graph {
+            position: relative;
+            height: 320px;
+        }
+
+        #custom_chart_legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .attendance-summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .attendance-chart-graph {
+                height: 300px;
+            }
+
+            .attendance-chart-modal {
+                width: 100%;
+                margin: 10px;
+            }
         }
     </style>
     <div class="col-12">
@@ -188,12 +321,20 @@
             <div class="card req_div">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">Request Details</h5>
-                    <button type="button"
-                        class="btn btn-sm btn-info attendance_chart"
-                        id="approval_attendance_chart"
-                        style="display: none;">
-                        Attendance Chart
-                    </button>
+                    <div class="d-flex">
+                        <button type="button"
+                            class="btn btn-sm btn-info attendance_chart mr-2 me-2"
+                            id="approval_attendance_chart"
+                            style="display: none;">
+                            Attendance Chart
+                        </button>
+                        <button type="button"
+                            class="btn btn-sm btn-info att_details_chart"
+                            id="approval_attendance_details"
+                            style="display: none;">
+                            Attendance Details
+                        </button>
+                    </div>
                 </div>
 
                 <div class="card-body">
@@ -223,7 +364,7 @@
                                     </select>
                                 </div>
                             </div>
-                             <div class="col-md-4 col-sm-6 ot_req" style="display: none;">
+                            <div class="col-md-4 col-sm-6 ot_req" style="display: none;">
                                 <div class="form-group">
                                     <label for="current_month_ot_count">Current Month OT Count</label><span class="text-danger">*</span>
                                     <input type="text" class="form-control" id="current_month_ot_count" name="current_month_ot_count" tabindex="10" readonly>
@@ -343,7 +484,8 @@
                                     <label for="approval_type">Approval</label><span class="text-danger">*</span>
                                     <select class="form-control" id="approval_type" name="approval_type" tabindex="16">
                                         <option value="0">Select Approval Type</option>
-                                        <option value="1">Approved</option>
+                                        <option value="1">Approved With Benefits</option>
+                                        <option value="3">Approved Without Benefits</option>
                                         <option value="2">Cancel</option>
                                     </select>
                                 </div>
@@ -480,3 +622,67 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="attDetailsChartModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered attendance-chart-modal">
+        <div class="modal-content">
+            <div class="modal-header attendance-chart-header">
+                <h5 class="modal-title"><i class="fa fa-chart-bar"></i> Attendance & Payable Days</h5>
+                <button type="button" class="close text-white" onclick="$('#attDetailsChartModal').modal('hide');">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="attendance-chart-month" id="attendance_chart_month"></div>
+                <div class="attendance-summary-cards">
+                    <div class="attendance-summary-card calendar">
+                        <div class="summary-label">Calendar Days</div>
+                        <div class="summary-value" id="chart_calendar_days">0</div>
+                        <div class="summary-percentage">100%</div>
+                    </div>
+                    <div class="attendance-summary-card present">
+                        <div class="summary-label">Present</div>
+                        <div class="summary-value" id="chart_present_days">0</div>
+                        <div class="summary-percentage" id="chart_present_percent">0%</div>
+                    </div>
+                    <div class="attendance-summary-card weekoff">
+                        <div class="summary-label">Week Off</div>
+                        <div class="summary-value" id="chart_weekoff_days">0</div>
+                        <div class="summary-percentage" id="chart_weekoff_percent">0%</div>
+                    </div>
+                    <div class="attendance-summary-card holiday">
+                        <div class="summary-label">Holiday</div>
+                        <div class="summary-value" id="chart_holiday_days">0</div>
+                        <div class="summary-percentage" id="chart_holiday_percent">0%</div>
+                    </div>
+                    <div class="attendance-summary-card paidleave">
+                        <div class="summary-label">Paid Leave</div>
+                        <div class="summary-value" id="chart_paid_leave_days">0</div>
+                        <div class="summary-percentage" id="chart_paid_leave_percent">0%</div>
+                    </div>
+                    <div class="attendance-summary-card lop">
+                        <div class="summary-label">LOP</div>
+                        <div class="summary-value" id="chart_lop_days">0</div>
+                        <div class="summary-percentage" id="chart_lop_percent">0%</div>
+                    </div>
+                    <div class="attendance-summary-card payable">
+                        <div class="summary-label">Payable Days</div>
+                        <div class="summary-value" id="chart_payable_days">0</div>
+                        <div class="summary-percentage" id="chart_payable_percent">0%</div>
+                    </div>
+                </div>
+                <div class="attendance-chart-container">
+                    <h6 class="attendance-chart-title">Days Distribution</h6>
+                    <div id="custom_chart_legend"></div>
+                    <div class="attendance-chart-graph">
+                        <canvas id="att_details_chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="$('#attDetailsChartModal').modal('hide');">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

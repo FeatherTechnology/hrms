@@ -55,6 +55,7 @@
                                         <th>From Date</th>
                                         <th>To Date</th>
                                         <th>No of Days</th>
+                                        <th>Reason</th>
                                         <th>Latitude / Longitude</th>
                                         <th>Action</th>
                                     </tr>
@@ -165,6 +166,7 @@
                                         <th>From Date</th>
                                         <th>To Date</th>
                                         <th>No of Days</th>
+                                        <th>Reason</th>
                                         <th>Latitude / Longitude</th>
                                         <th>Action</th>
                                     </tr>
@@ -174,6 +176,39 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="reasonModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document" style="height: 90vh;width:300vh;">
+        <div class="modal-content" style="background-color: white">
+            <div class="modal-header">
+                <!-- <h5 id="remarksTitle"> Remarks Status</h5> -->
+
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container-fluid row" id="reasonDiv" style="display: flex;justify-content:center;align-items:center">
+                    <div class="col-12">
+                        <div class="form-group">
+                            <h5><b>Reason</b></h5>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group" style="display: flex;justify-content:center;align-items:center">
+                            <textarea class="form-control" name="loc_reason" id="loc_reason" placeholder="Reason" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal" tabindex="1">
+                    Close
+                </button>
             </div>
         </div>
     </div>

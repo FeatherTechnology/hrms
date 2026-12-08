@@ -42,6 +42,7 @@ $column = array(
     'lam.from_date',
     'lam.to_date',
     'lam.no_of_days',
+    'lam.reason',
     'lam.lattitude_longitude',
     'oi.id'
 );
@@ -292,6 +293,7 @@ $main_sql = "
         lam.from_date,
         lam.to_date,
         lam.no_of_days,
+        lam.reason,
         lam.lattitude_longitude,
         oi.staff_profile_id
 
@@ -343,7 +345,15 @@ foreach ($result as $row) {
         : '';
 
     $sub_array[] = $row['no_of_days'];
+      $reason = '';
 
+    if (!empty($row['reason'])) {
+        $reason = "<a href='#' class='loc_reason' data-toggle='modal' data-target='#reasonModal' data-reason='" . htmlspecialchars($row['reason'], ENT_QUOTES) . "'>
+                    <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
+                </a>";
+    }
+
+    $sub_array[] = $reason;
     $sub_array[] = $row['lattitude_longitude'];
 
     $sub_array[] = "

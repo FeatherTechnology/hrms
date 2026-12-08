@@ -29,7 +29,7 @@ $(document).ready(function () {
     $("#purpose").attr("readonly", false);
 
     $("#back_btn,#balance_req,.staff_info_div").show();
-
+    $("#approval_attendance_details").hide();
     $(
       ".add_reg,.regularization_list,.approval_div,.leveType,.bal_req,.ot_req,.Lev_per.leave_day_div,.doc_upload_div.leave_count_div.ot_pay_div",
     ).hide();
@@ -241,44 +241,44 @@ $(document).ready(function () {
       $("#from_date,#to_date").attr("type", "datetime-local");
       getbalancerequest();
     } else if (value == "5") {
-    $(".Lev_per").show();
-    $(".bal_req").show();
-    $(".leveType").hide();
-    $(".leave_day_div").show();
-    $(".doc_upload_div").hide();
-    $(".leave_count_div").hide();
-    $(".ot_req").hide();
-    $(".ot_pay_div").hide();
-    $(".shift_time").hide();
+      $(".Lev_per").show();
+      $(".bal_req").show();
+      $(".leveType").hide();
+      $(".leave_day_div").show();
+      $(".doc_upload_div").hide();
+      $(".leave_count_div").hide();
+      $(".ot_req").hide();
+      $(".ot_pay_div").hide();
+      $(".shift_time").hide();
 
-    // Allow only current month's dates
-    let today = new Date();
+      // Allow only current month's dates
+      let today = new Date();
 
-    let firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-    let lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      let firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+      let lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
-    let formatDate = (date) => {
+      let formatDate = (date) => {
         let year = date.getFullYear();
         let month = String(date.getMonth() + 1).padStart(2, '0');
         let day = String(date.getDate()).padStart(2, '0');
 
         return `${year}-${month}-${day}`;
-    };
+      };
 
-    let minDate = formatDate(firstDay);
-    let maxDate = formatDate(lastDay);
+      let minDate = formatDate(firstDay);
+      let maxDate = formatDate(lastDay);
 
-    $("#from_date, #to_date").attr({
+      $("#from_date, #to_date").attr({
         type: "date",
         min: minDate,
         max: maxDate
-    });
+      });
 
-    // Reset dates if outside current month
-    $("#from_date, #to_date").val("");
+      // Reset dates if outside current month
+      $("#from_date, #to_date").val("");
 
-    getbalancerequest();
-}
+      getbalancerequest();
+    }
 
     $("#request_form input").css("border", "1px solid #cecece");
     $("#request_form select").css("border", "1px solid #cecece");
@@ -577,6 +577,12 @@ $(document).ready(function () {
     $("#sts_remarks").val(remarks);
   });
 
+  $(document).on("click", ".att_details_chart", function () {
+    let staff_profile_id = $("#stf_if").val();
+    let from_date = $("#att_date").val();
+    loadAttendanceChart(staff_profile_id,from_date);
+  });
+
   $(document).on("click", ".attendance_chart", function () {
     $("#attendanceChartModal")
       .data("company_id", $(this).data("company_id"))
@@ -743,6 +749,7 @@ function getedituserdetails(id) {
     "api/regularization_files/get_user_details.php",
     { id, status },
     function (response) {
+       $("#approval_attendance_details").show();
       $("#req_type").prop("disabled", true);
       $("#leave_type").prop("disabled", true);
       $("#leave_period").prop("disabled", true);
@@ -965,12 +972,12 @@ function getcmpyleavelist(cmpy_id) {
 
         $("#leave_type").append(
           "<option value='" +
-            val["id"] +
-            "' " +
-            selected +
-            ">" +
-            val["leave_type"] +
-            "</option>",
+          val["id"] +
+          "' " +
+          selected +
+          ">" +
+          val["leave_type"] +
+          "</option>",
         );
       });
     },
@@ -1041,19 +1048,19 @@ async function getbalancerequest() {
     }
     $("#cur_month_lop_count").val(response.cur_month_lop_count);
 
-const startTime = response?.start_time
-  ? formatTime(response.start_time)
-  : "";
+    const startTime = response?.start_time
+      ? formatTime(response.start_time)
+      : "";
 
-const endTime = response?.end_time
-  ? formatTime(response.end_time)
-  : "";
+    const endTime = response?.end_time
+      ? formatTime(response.end_time)
+      : "";
 
-$("#shift_start").val(startTime);
-$("#shift_end").val(endTime);
+    $("#shift_start").val(startTime);
+    $("#shift_end").val(endTime);
 
-shiftStart = response?.start_time || "";
-shiftEnd = response?.end_time || "";
+    shiftStart = response?.start_time || "";
+    shiftEnd = response?.end_time || "";
 
     /* =====================================================
        PERMISSION LATE ENTRY
@@ -1193,7 +1200,7 @@ function calculateDateDiff(
 
   let leave_period = $("#leave_period").val();
   if (
-    (reqType == "1" || reqType == "3" || reqType=="5") &&
+    (reqType == "1" || reqType == "3" || reqType == "5") &&
     (leave_period == "1" || leave_period == "2")
   ) {
     let start = new Date(`1970-01-01T${shiftStart}`);

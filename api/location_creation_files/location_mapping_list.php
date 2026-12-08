@@ -8,7 +8,7 @@ $staff_profile_id = $_POST['staff_profile_id'];
 
 $location_mapping_arr = array();
 
-$qry = $pdo->query("SELECT lam.id, bc.branch_name, bcs.branch_name AS assigned_branch_name, lam.from_date, lam.to_date, lam.no_of_days, lam.lattitude_longitude , lam.staff_profile_id
+$qry = $pdo->query("SELECT lam.id, bc.branch_name, bcs.branch_name AS assigned_branch_name, lam.from_date, lam.to_date, lam.no_of_days, lam.lattitude_longitude , lam.staff_profile_id,lam.reason
         FROM location_access_mapping lam
         LEFT JOIN occupation_info oi ON oi.id = (SELECT MAX(id) FROM occupation_info WHERE staff_profile_id = lam.staff_profile_id)
         LEFT JOIN branch_creation bc ON oi.branch_id = bc.id 
@@ -26,6 +26,12 @@ if ($qry->rowCount() > 0) {
         // Format Dates
         $location_mapping_info['from_date'] = date('d-m-Y', strtotime($from_date));
         $location_mapping_info['to_date'] = date('d-m-Y', strtotime($to_date));
+
+        if (!empty($location_mapping_info['reason'])) {
+            $location_mapping_info['info'] = "<a href='#' class='loc_reason' data-toggle='modal' data-target='#reasonModal' data-reason='" . htmlspecialchars($location_mapping_info['reason'], ENT_QUOTES) . "'>
+        <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
+    </a>";
+        }
 
 
         // Check expiry

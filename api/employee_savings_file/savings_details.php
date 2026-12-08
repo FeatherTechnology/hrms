@@ -23,6 +23,8 @@ $qry = $pdo->prepare("
         bc.branch_name,
         dc.department_name,
         sc.staff_name,
+        bc.id AS branch_id,
+        dc.id AS department_id,
 
         esm.savings_amount AS current_savings_amount,
         esm.effective_month AS current_effective_month
