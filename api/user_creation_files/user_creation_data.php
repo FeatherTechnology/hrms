@@ -26,6 +26,7 @@ $stmt = $pdo->prepare("SELECT
         u.feedback_access_type,
         u.report_access,
         u.home_access,
+        u.penalty_access,
         u.staff_id,
         u.allowed_request_type,
         u.approval_view,

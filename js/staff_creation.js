@@ -1279,7 +1279,7 @@ function getStaffTable(company_id, branch_id, department_id) {
     "#staff_create",
     params,
     "api/staff_creation/staff_list.php",
-    " Staff List",
+    "Staff_List",
   );
 }
 

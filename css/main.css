@@ -9610,3 +9610,86 @@ table.dataTable th {
     outline: none !important;
     box-shadow: none !important;
 }
+/* Restore original DataTable button appearance */
+.dataTables_wrapper .dt-buttons {
+    display: inline-block;
+}
+
+.dataTables_wrapper .dt-buttons .dt-button {
+    display: inline-block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #999999 !important;
+    border-radius: 2px !important;
+    padding: 5px 10px !important;
+    margin: 0 8px 0 10px !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: normal !important;
+    line-height: normal !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.dataTables_wrapper .dt-buttons .dt-button:hover {
+    background: #f2f2f2 !important;
+    color: #000000 !important;
+    border-color: #777777 !important;
+}
+
+
+/* Main popup */
+div.dt-button-collection {
+    width: 650px !important;
+    min-width: 650px !important;
+    max-width: 650px !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+}
+
+/* Actual container holding visibility buttons */
+div.dt-button-collection div:has(> .dt-button) {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Individual buttons */
+div.dt-button-collection .dt-button {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: left !important;
+}
+div.dt-button-collection.fixed > :last-child {
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+div.dt-button-collection.four-column > :last-child {
+    padding-bottom: 1px;
+    column-count: 4;.dt-button-collection {
+    width: 640px !important;
+    padding: 8px !important;
+}
+
+.dt-button-collection .buttons-columnVisibility {
+    width: 150px !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+    box-sizing: border-box;
+}
+    width: 600px !important;
+}
+
+
+
+

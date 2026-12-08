@@ -342,6 +342,16 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="col-sm-4 col-md-4 col-lg-4">
+                                    <div class="form-group">
+                                        <label for="penalty_access">Penalty Access</label><span class="text-danger">*</span>
+                                        <select class="form-control" id="penalty_access" name="penalty_access" tabindex="21">
+                                            <option value="">Select Penalty Access</option>
+                                            <option value="1">YES</option>
+                                            <option value="2">NO</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
