@@ -339,6 +339,7 @@ $(document).ready(function () {
       confirm_password: $("#confirm_password").val(),
       download_access: $("#download_access").val(),
       home_access: $("#home_access").val(),
+      penalty_access: $("#penalty_access").val(),
       allowed_request_type: $("#allowed_request_type").val(),
       approval_required: $("#approval_required").val(),
       approval_view: $("#approval_view").val(),
@@ -426,6 +427,10 @@ $(document).ready(function () {
       data.push("report_access");
     }
 
+    // Validate Penalty Access only if Penalty screen is selected
+    if ($("#penalty").is(":checked")) {
+        data.push("penalty_access");
+    }
     // Validate Feedback Access Type only if Feedback Access = YES
     if ($("#feedback_access").val() == "1") {
       data.push("feedback_access_type");
@@ -572,6 +577,7 @@ $(document).ready(function () {
       $("#download_access").val(response[0].download_access);
       $("#feedback_access").val(response[0].feedback_access);
       $("#home_access").val(response[0].home_access);
+      $("#penalty_access").val(response[0].penalty_access);
       $("#report_access").val(response[0].report_access);
       getBranchName(response[0].company_id);
       getDepartmentName(response[0].company_id);
@@ -676,7 +682,7 @@ $(document).ready(function () {
     $("#download_access").css("border", "1px solid #cecece");
     $("#report_access").css("border", "1px solid #cecece");
     $("#staff_name").css("border", "1px solid #cecece");
-    $("#home_access,#staff_id,#director_name,#multi_company_name,#dir_branch").css(
+    $("#home_access,#penalty_access,#staff_id,#director_name,#multi_company_name,#dir_branch").css(
       "border",
       "1px solid #cecece",
     );

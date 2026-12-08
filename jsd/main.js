@@ -437,7 +437,7 @@ function serverSideTable(tableSelector, params, apiUrl, excelTitle) {
 
     // Initialize DataTable with conditional buttons
     const table = $(tableSelector).DataTable({
-      ...getStateSaveConfig(tableId),
+      // ...getStateSaveConfig(tableId),
       order: [[0, "desc"]],
       processing: true,
       serverSide: true,
@@ -460,10 +460,9 @@ function serverSideTable(tableSelector, params, apiUrl, excelTitle) {
         [10, 25, 50, "All"],
       ],
       drawCallback: function () {
-        setDropdownScripts();
-        searchFunction(tableId);
-        paginationFunction(tableId);
-        initColVisFeatures(table, tableId);
+          setDropdownScripts();
+          searchFunction(tableId);
+          paginationFunction(tableId);
       },
     });
   });

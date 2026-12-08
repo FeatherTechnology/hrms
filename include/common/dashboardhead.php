@@ -36,3 +36,5 @@
 
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/5.13.2/reset.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/5.13.2/antd.min.css">
+	<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.11/css/jquery.dataTables.min.css">
