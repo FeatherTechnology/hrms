@@ -59,6 +59,12 @@ $(document).ready(function () {
     }
   });
 
+  $(document).on("click", ".description", function (e) {
+    e.preventDefault();
+    let description = $(this).data("description") || "";
+    $("#description").val(description);
+  });
+
   /* --- Initialize DateTime Validation --- */
   function initializeDateTimeValidation({ startSelector, endSelector }) {
     // Current date & time
@@ -1229,6 +1235,7 @@ function getRatingTable(company_id) {
         "end_date_time",
         "branch_name",
         "department_name",
+        "info",
         "action",
       ];
       appendDataToTable("#rating_table", response, columnMapping);
@@ -1300,6 +1307,7 @@ function getPollTable(company_id) {
         "branch_name",
         "department_name",
         "selection_type",
+        "info",
         "action",
       ];
       appendDataToTable("#poll_table", response, columnMapping);

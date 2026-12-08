@@ -31,7 +31,8 @@ $stmt = $pdo->prepare("SELECT
             DISTINCT bc.branch_name
             ORDER BY bc.branch_name
             SEPARATOR ', '
-        ) AS branch_name
+        ) AS branch_name,
+        rt.rating_description
     FROM rating_titles rt
     LEFT JOIN rating_department_mapping rdm ON rt.id = rdm.rating_titles_id
     LEFT JOIN department_creation dc ON dc.id = rdm.department_id
@@ -83,6 +84,11 @@ if ($stmt->rowCount() > 0) {
     $row['end_date_time'] = !empty($row['end_date_time'])
         ? date("d-m-Y g:i A", strtotime($row['end_date_time']))
         : '';
+    if (!empty($row['rating_description'])) {
+            $row['info'] = "<a href='#' class='description' data-toggle='modal' data-target='#descriptionModal' data-description='" . htmlspecialchars($row['rating_description'], ENT_QUOTES) . "'>
+                             <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
+                            </a>";
+        }
 
     // Action Button
     if ($row['rating_status'] == 'Time Expired') {

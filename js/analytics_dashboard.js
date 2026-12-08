@@ -5,6 +5,12 @@ $(document).ready(function () {
   getActiveCount("rating", ".active_rating");
   getActiveCount("poll", ".active_poll");
 
+  $(document).on("click", ".comments", function (e) {
+    e.preventDefault();
+    let comments = $(this).data("comments") || "";
+    $("#comments").val(comments);
+  });
+
   // Average Rating
   // getAverageRating();
 
@@ -460,7 +466,9 @@ function getGeneralFeedback() {
                         <td>${index + 1}</td>
                         <td>${escapeHtml(row.company_name || "-")}</td>
                         <td>${escapeHtml(row.feedback_name || "-")}</td>
-                        <td>${escapeHtml(row.commants || "-")}</td>
+                        <td>${row.commants ? `<a href="#" class="comments" data-toggle="modal" data-target="#commentsModal" data-comments="${escapeHtml(row.commants)}">
+                            <span class="icon-eye" style="font-size: 12px; position: relative; top: 2px;"></span></a>` : "-"}
+                        </td>
                         <td>${escapeHtml(row.submitted_by || "-")}</td>
                         <td>${escapeHtml(row.visible_to || "-")}</td>
                         <td>${getAttachmentHtmlButton(row.attachment, row.id)}</td>

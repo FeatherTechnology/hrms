@@ -2183,7 +2183,7 @@ async function editStaffProfile(id) {
     $("#age").val(data.age);
     $("#blood_group").val(data.blood_group);
     $("#gender").val(data.gender);
-    $("#marital_status").val(data.marital_status);
+    $("#marital_status").val(data.marital_status).trigger("change");
     $("#spouse_name").val(data.spouse_name);
     $("#anniversary_date").val(data.anniversary_date);
     $("#joining_date").val(data.joining_date);

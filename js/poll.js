@@ -5,6 +5,12 @@ $(document).ready(function () {
     clearFields();
   });
 
+   $(document).on("click", ".description", function (e) {
+    e.preventDefault();
+    let description = $(this).data("description") || "";
+    $("#description").val(description);
+  });
+
   /* --- Answer Poll Question --- */
   $(document).on("click", ".pollAnswerBtn", function () {
     var id = $(this).attr("value");
@@ -114,7 +120,7 @@ function pollTable() {
   $.post(
     "api/poll_answer_files/poll_answer_list.php",
     function (response) {
-      var columnMapping = ["sno", "poll_title","selection_type", "status", "action"];
+      var columnMapping = ["sno", "poll_title","selection_type","info", "status", "action"];
       appendDataToTable("#poll_table", response, columnMapping);
       setdtable("#poll_table", "Poll List");
     },

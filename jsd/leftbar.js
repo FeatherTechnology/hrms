@@ -44,6 +44,11 @@ const moduleMapping = {
   target_evaluation: "target",
   target_incentive: "target",
 
+  employee_bonus: "benefits",
+  group_insurance: "benefits",
+  individual_insurance: "benefits",
+  staff_repayment: "benefits",
+
   performance_analysis: "performance_traning",
   training_solution: "performance_traning",
 

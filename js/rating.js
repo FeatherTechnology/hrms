@@ -5,6 +5,12 @@ $(document).ready(function () {
     clearFields();
   });
 
+   $(document).on("click", ".description", function (e) {
+    e.preventDefault();
+    let description = $(this).data("description") || "";
+    $("#description").val(description);
+  });
+
   /* --- Answer Ratings Question Start --- */
   $(document).on("click", ".ratingsAnswerBtn", function () {
     var id = $(this).attr("value");
@@ -108,7 +114,7 @@ function getRatingsTable() {
   $.post(
     "api/ratings_answer_files/ratings_list.php",
     function (response) {
-      var columnMapping = ["sno", "rating_title", "status", "action"];
+      var columnMapping = ["sno", "rating_title","info", "status", "action"];
       appendDataToTable("#ratings_table", response, columnMapping);
       setdtable("#ratings_table", "Ratings List");
     },

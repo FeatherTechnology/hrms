@@ -282,7 +282,6 @@ if ($user_type == 1) {
                 " . implode(',', $staffPlaceholders) . "
             )
         ";
-
     } else {
 
         $baseQuery .= "
@@ -445,13 +444,20 @@ $sno = $_POST['start'] + 1;
 
 foreach ($result as $row) {
 
-    if ($selectedMonth == $currentMonth ) {
+    if ($selectedMonth == $currentMonth) {
         $editBtn = "<span class='icon-border_color edit_add'
                         data-id='{$row['stf_id']}'
                         data-att_id='{$row['att_id']}'></span>";
     } else {
         $editBtn = "<span class='icon-border_color text-secondary'
                         style='opacity:0.5; cursor:not-allowed;'></span>";
+    }
+    $reason = '';
+
+    if (!empty($row['reason'])) {
+        $reason = "<a href='#' class='att_reason' data-toggle='modal' data-target='#reasonModal' data-reason='" . htmlspecialchars($row['reason'], ENT_QUOTES) . "'>
+                    <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
+                </a>";
     }
 
     $chartBtn = "
@@ -465,7 +471,12 @@ foreach ($result as $row) {
         data-date='{$att_date}'>
         Attendance Chart
     </button>";
-
+    $attchart = "  <button type='button'
+        class='btn btn-sm btn-info att_details_chart'
+        data-staff_id='{$row['stf_id']}'
+        data-date='{$att_date}'>
+        Attendance Details
+    </button> ";
     $data[] = [
         $sno++,
         $row['staff_id'],
@@ -479,13 +490,18 @@ foreach ($result as $row) {
         !empty($row['updated_time'])  ? date('d-m-Y h:i A', strtotime($row['updated_time']))  : (!empty($row['entry_time']) ? date('d-m-Y h:i A', strtotime($row['entry_time'])) : ''),
         $row['updated_by'],
 
-       !empty($row['updated_exit_time']) && $row['updated_exit_time'] !== '0000-00-00 00:00:00'  ? date('d-m-Y h:i A',
-        strtotime($row['updated_exit_time'])): ( !empty($row['exit_time']) &&  $row['exit_time'] !== '0000-00-00 00:00:00'  ? date('d-m-Y h:i A', 
-        strtotime($row['exit_time']))  : '' ),
+        !empty($row['updated_exit_time']) && $row['updated_exit_time'] !== '0000-00-00 00:00:00'  ? date(
+            'd-m-Y h:i A',
+            strtotime($row['updated_exit_time'])
+        ) : (!empty($row['exit_time']) &&  $row['exit_time'] !== '0000-00-00 00:00:00'  ? date(
+            'd-m-Y h:i A',
+            strtotime($row['exit_time'])
+        )  : ''),
 
         $row['updated_exit_by'],
-        $row['reason'],
+        $reason,
         $chartBtn, // Attendance Chart
+        $attchart,
         $editBtn
     ];
 }

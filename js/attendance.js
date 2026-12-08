@@ -103,6 +103,13 @@ $(document).ready(function () {
     }
   });
 
+$(document).on("click", ".att_details_chart", function () {
+    let staff_profile_id = $(this).data("staff_id");
+    let from_date = $(this).data("date");
+
+    loadAttendanceChart(staff_profile_id, from_date);
+});
+
   $(document).on("click", ".attendance_chart", function () {
     $("#attendanceChartModal")
       .data("company_id", $(this).data("company_id"))
@@ -121,6 +128,12 @@ $(document).ready(function () {
       modal.data("staff_id"),
       modal.data("att_date"),
     );
+  });
+
+  $(document).on("click", ".att_reason", function (e) {
+    e.preventDefault();
+    let reason = $(this).data("reason") || "";
+    $("#att_reason").val(reason);
   });
 
   $("#attendanceChartModal").on("hidden.bs.modal", function () {
@@ -180,10 +193,10 @@ function getCompanyList() {
       $.each(response, function (index, val) {
         $("#cmpy_name").append(
           "<option value='" +
-            val["id"] +
-            "'>" +
-            val["company_name"] +
-            "</option>",
+          val["id"] +
+          "'>" +
+          val["company_name"] +
+          "</option>",
         );
       });
     },
@@ -203,10 +216,10 @@ function getBranchList(cmpy_id) {
       $.each(response, function (index, val) {
         $("#branch_name").append(
           "<option value='" +
-            val["id"] +
-            "'>" +
-            val["branch_name"] +
-            "</option>",
+          val["id"] +
+          "'>" +
+          val["branch_name"] +
+          "</option>",
         );
       });
     },
@@ -551,4 +564,141 @@ async function getDepartmentList(company_id) {
   } catch (error) {
     console.error(error);
   }
+}
+
+let attendanceDetailsChart = null;
+
+function loadAttendanceChart(staff_profile_id,from_date) {
+    $.ajax({
+        url: "api/regularization_files/get_attendance_chart_details.php",
+        type: "POST",
+        dataType: "json",
+        data: {
+            staff_profile_id: staff_profile_id,
+            from_date :from_date
+        },
+        success: function (response) {
+            if (response.status === "success") {
+                let data = response.data;
+                let calendarDays = Number(data.calendar_days) || 0;
+
+                function percentage(days) {
+                    return calendarDays > 0 ? (days / calendarDays) * 100 : 0;
+                }
+
+                function formatPercent(value) {
+                    return value.toFixed(2).replace(/\.?0+$/, "") + "%";
+                }
+
+                $("#attendance_chart_month").text(data.month);
+
+                $("#chart_calendar_days").text(data.calendar_days);
+                $("#chart_present_days").text(data.present_days);
+                $("#chart_paid_leave_days").text(data.paid_leave_days);
+                $("#chart_weekoff_days").text(data.weekoff_days);
+                $("#chart_holiday_days").text(data.holiday_days);
+                $("#chart_lop_days").text(data.lop_days);
+                $("#chart_payable_days").text(data.payable_days);
+
+                $("#chart_present_percent").text(formatPercent(percentage(data.present_days)));
+                $("#chart_paid_leave_percent").text(formatPercent(percentage(data.paid_leave_days)));
+                $("#chart_weekoff_percent").text(formatPercent(percentage(data.weekoff_days)));
+                $("#chart_holiday_percent").text(formatPercent(percentage(data.holiday_days)));
+                $("#chart_lop_percent").text(formatPercent(percentage(data.lop_days)));
+                $("#chart_payable_percent").text(formatPercent(percentage(data.payable_days)));
+
+                let labels = [
+                    "Calendar Days",
+                    "Present",
+                    "Paid Leave",
+                    "Week Off",
+                    "Holiday",
+                    "LOP",
+                    "Payable Days"
+                ];
+
+                let days = [
+                    calendarDays,
+                    Number(data.present_days),
+                    Number(data.paid_leave_days),
+                    Number(data.weekoff_days),
+                    Number(data.holiday_days),
+                    Number(data.lop_days),
+                    Number(data.payable_days)
+                ];
+
+                if (attendanceDetailsChart) {
+                    attendanceDetailsChart.destroy();
+                }
+
+                attendanceDetailsChart = new Chart(document.getElementById("att_details_chart"), {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Days",
+                            data: days,
+                            backgroundColor: [
+                                "#64748b",
+                                "#28a745",
+                                "#36a2ae",
+                                "#7952b3",
+                                "#fd8c28",
+                                "#e74c6b",
+                                "#208b83"
+                            ],
+                            borderRadius: 6,
+                            barThickness: 25
+                        }]
+                    },
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        let index = context.dataIndex;
+                                        let value = days[index];
+                                        return value + " Days (" + formatPercent(percentage(value)) + ")";
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: calendarDays,
+                                ticks: {
+                                    stepSize: 5,
+                                    precision: 0
+                                },
+                                title: {
+                                    display: true,
+                                    text: "Number of Days"
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+
+                $("#attDetailsChartModal").modal("show");
+            } else {
+                Swal.fire("Warning", response.message, "warning");
+            }
+        },
+        error: function (xhr) {
+            console.error(xhr.responseText);
+            Swal.fire("Error", "Unable to fetch attendance details", "error");
+        }
+    });
 }
