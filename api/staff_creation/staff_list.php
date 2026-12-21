@@ -14,16 +14,154 @@ $screen = $_POST['params']['screen'] ?? '';
 
 $today = date('Y-m-d');
 
-/* Validate Filters */
-if ($company_id === '' || ($branch_id === '' && $department_id === '')) {
-    echo json_encode([
-        "draw" => intval($_POST['draw']),
-        "recordsTotal" => 0,
-        "recordsFiltered" => 0,
-        "data" => []
-    ]);
-    exit;
+/* =====================================================
+   USER ACCESS FILTER
+===================================================== */
+
+$access_company_condition = "";
+$access_branch_condition = "";
+$access_department_condition = "";
+
+if ($screen == '') {
+
+    // Get logged-in user details
+    $user_stmt = $pdo->prepare("
+        SELECT id, user_type, company_id,director_company,
+               mapping_branch, mapping_department
+        FROM users
+        WHERE id = ?
+    ");
+
+    $user_stmt->execute([$user_id]);
+    $user_details = $user_stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user_details) {
+        echo json_encode([
+            "draw" => intval($_POST['draw'] ?? 0),
+            "recordsTotal" => 0,
+            "recordsFiltered" => 0,
+            "data" => []
+        ]);
+        exit;
+    }
+
+    $user_type = (int)$user_details['user_type'];
+
+    /* DIRECTOR */
+/* DIRECTOR */
+if ($user_type == 1) {
+
+    // Get company IDs directly from users table
+    $director_company = array_filter(
+        array_map(
+            'intval',
+            explode(',', $user_details['director_company'] ?? '')
+        )
+    );
+
+    if (!empty($director_company)) {
+
+        $director_company_ids = implode(',', $director_company);
+
+        $access_company_condition = "
+            AND sc.company_id IN ($director_company_ids)
+        ";
+
+    } else {
+
+        // No company mapped
+        $access_company_condition = " AND 1=0 ";
+    }
 }
+
+    /* STAFF */
+    elseif ($user_type == 2) {
+
+        // Company is mandatory
+        $user_company_id = (int)$user_details['company_id'];
+
+        $access_company_condition = "
+            AND sc.company_id = $user_company_id
+        ";
+
+        // Get branch mapping
+        $mapping_branch = array_filter(
+            array_map(
+                'intval',
+                explode(',', $user_details['mapping_branch'] ?? '')
+            )
+        );
+
+        // Get department mapping
+        $mapping_department = array_filter(
+            array_map(
+                'intval',
+                explode(',', $user_details['mapping_department'] ?? '')
+            )
+        );
+
+        // Branch restriction
+        if (!empty($mapping_branch)) {
+
+            $branch_ids = implode(',', $mapping_branch);
+
+            $access_branch_condition = "
+                AND oc.branch_id IN ($branch_ids)
+            ";
+        }
+
+        // Department restriction
+        if (!empty($mapping_department)) {
+
+            $department_ids = implode(',', $mapping_department);
+
+            $access_department_condition = "
+                AND oc.department IN ($department_ids)
+            ";
+        }
+
+        // Additional selected branch
+        if ($branch_id != '') {
+            $access_branch_condition .= "
+                AND oc.branch_id = " . (int)$branch_id . "
+            ";
+        }
+
+        // Additional selected department
+        if ($department_id != '') {
+            $access_department_condition .= "
+                AND oc.department = " . (int)$department_id . "
+            ";
+        }
+
+    } else {
+
+        $access_company_condition = " AND 1=0 ";
+    }
+
+} else {
+
+    // Screen-based filters
+    if ($company_id != '') {
+        $access_company_condition = "
+            AND sc.company_id = " . (int)$company_id . "
+        ";
+    }
+
+    if ($branch_id != '') {
+        $access_branch_condition = "
+            AND oc.branch_id = " . (int)$branch_id . "
+        ";
+    }
+
+    if ($department_id != '') {
+        $access_department_condition = "
+            AND oc.department = " . (int)$department_id . "
+        ";
+    }
+}
+
+
 
 /* DataTable Columns */
 $column = [
@@ -41,6 +179,7 @@ $column = [
     'sc.id'
 ];
 
+
 /* Main Query */
 $query = "SELECT
             sc.id,
@@ -56,6 +195,14 @@ $query = "SELECT
             sc.mobile1,
             sc.relieve_date,
             sc.status AS staff_status,
+
+            /* Check Current Suspension */
+            EXISTS (
+                SELECT 1
+                FROM staff_suspension ss
+                WHERE ss.staff_profile_id = sc.id
+                  AND CURDATE() BETWEEN ss.from_date AND ss.to_date
+            ) AS is_suspended,
 
             CASE
                 WHEN NOT EXISTS (
@@ -104,7 +251,11 @@ $query = "SELECT
         LEFT JOIN designation_creation des
             ON oc.designation = des.id
 
-        WHERE 1=1 ";
+        WHERE 1=1
+        $access_company_condition
+        $access_branch_condition
+        $access_department_condition ";
+
 
 /* Status Filter */
 if ($status != '') {
@@ -119,20 +270,6 @@ if ($status != '') {
     $query .= " AND sc.status IN (2,3)";
 }
 
-/* Company Filter */
-if ($company_id != '') {
-    $query .= " AND sc.company_id = '$company_id'";
-}
-
-/* Branch Filter */
-if ($branch_id != '') {
-    $query .= " AND oc.branch_id = '$branch_id'";
-}
-
-/* Department Filter */
-if ($department_id != '') {
-    $query .= " AND oc.department = '$department_id'";
-}
 
 /* Search */
 if (!empty($_POST['search'])) {
@@ -153,6 +290,7 @@ if (!empty($_POST['search'])) {
     )";
 }
 
+
 /* Ordering */
 if (isset($_POST['order'])) {
 
@@ -168,6 +306,7 @@ if (isset($_POST['order'])) {
     $query .= " ORDER BY sc.id DESC";
 }
 
+
 /* Pagination */
 $query1 = '';
 
@@ -178,17 +317,20 @@ if ($_POST['length'] != -1) {
     $query1 = " LIMIT $start, $length";
 }
 
+
 /* Execute Query */
 $statement = $pdo->prepare($query);
 $statement->execute();
 
 $number_filter_row = $statement->rowCount();
 
+
 /* Fetch Records */
 $statement = $pdo->prepare($query . $query1);
 $statement->execute();
 
 $result = $statement->fetchAll(PDO::FETCH_ASSOC);
+
 
 /* Prepare Data */
 $data = [];
@@ -213,6 +355,7 @@ foreach ($result as $row) {
     $btn_message = '';
     $status_messages = [];
 
+
     /* Document and Exit Status */
     if ($status == '') {
 
@@ -236,11 +379,21 @@ foreach ($result as $row) {
                 date('Y-m-d', strtotime($row['relieve_date'])) < $today
             ) {
 
-                $exit_message = "<button type='button' class='btn btn-outline-secondary staff_exit_sts' value='{$row['id']}' title='Move to Exit'><span class='icon-arrow_forward'></span></button>";
-                $btn_message="Exit in Progress";
+                $exit_message = "<button type='button'
+                    class='btn btn-outline-secondary staff_exit_sts'
+                    value='{$row['id']}'
+                    title='Move to Exit'>
+                    <span class='icon-arrow_forward'></span>
+                </button>";
 
             } else {
-                $exit_message = "Exit in Progress";
+
+                $exit_message = "<button type='button'
+                    class='btn btn-outline-secondary bck_to_staff_creation'
+                    value='{$row['id']}'
+                    title='Back To Staff Creation'>
+                    Back To Staff Creation
+                </button>";
             }
         }
 
@@ -258,85 +411,93 @@ foreach ($result as $row) {
         $sub_array[] = $status_messages[$row['staff_status']] ?? '';
     }
 
-    /* Check Exit in Progress */
+
     $exit_in_progress = (
-        $exit_message === "Exit in Progress" || 
+        $exit_message === "Exit in Progress" ||
         (
             isset($status_messages[$row['staff_status']]) &&
             $status_messages[$row['staff_status']] === "Exit in Progress"
         )
     );
 
-/* Staff Creation and Staff Exit Screens */
-if (in_array($screen, ['staff_creation'], true)) {
 
-    $is_exited = (int)$row['staff_status'] === 4;
+    /* Staff Creation and Staff Exit Screens */
+    if (in_array($screen, ['staff_creation'], true)) {
 
-    /* Suspension Button */
-    if (
-        ($screen == 'staff_creation' && $exit_in_progress) ||
-        $is_exited
-    ) {
+        $is_exited = (int)$row['staff_status'] === 4;
 
-        $title = $is_exited
-            ? 'Cannot Suspend - Staff Already Exited'
-            : 'Cannot Suspend - Exit in Progress';
 
-        $sub_array[] = "<button type='button'
-            class='btn btn-outline-secondary'
+        /* Suspension Button */
+
+        if ($row['is_suspended']) {
+
+            $sub_array[] = "In Suspension";
+
+        } elseif ($exit_in_progress || $is_exited) {
+
+            $title = $is_exited
+                ? 'Cannot Suspend - Staff Already Exited'
+                : 'Cannot Suspend - Exit in Progress';
+
+            $sub_array[] = "<button type='button'
+                class='btn btn-outline-secondary'
+                value='{$row['id']}'
+                disabled
+                style='opacity:0.4;cursor:not-allowed;'
+                title='$title'>
+                Suspension
+            </button>";
+
+        } else {
+
+            $sub_array[] = "<button type='button'
+                class='btn btn-outline-secondary staff_suspend_btn'
+                value='{$row['id']}'
+                title='Suspend Staff'
+                data-toggle='modal'
+                data-target='#add_Suspension_modal'>
+                Suspension
+            </button>";
+        }
+
+
+        /* Edit Button */
+        $edit_style = (
+            $screen == 'staff_creation' && $exit_in_progress
+        )
+            ? "style='opacity:0.4;cursor:not-allowed;pointer-events:none;' title='Edit disabled - Exit in Progress'"
+            : '';
+
+        // $sub_array[] = "<button type='button'
+        //         class='btn btn-outline-secondary stf_loan_advance_btn'
+        //         value='{$row['id']}'
+        //         title='Staff Loan And Advance'
+        //         data-toggle='modal'
+        //         data-target='#view_staff_loan'>
+        //         View
+        //     </button>";
+
+        $sub_array[] = "<span class='icon-border_color staffEditBtn'
             value='{$row['id']}'
-            disabled
-            style='opacity:0.4;cursor:not-allowed;'
-            title='$title'>
-            Suspension
-        </button>";
+            $edit_style></span>";
 
     } else {
 
-        $sub_array[] = "<button type='button'
-            class='btn btn-outline-secondary staff_suspend_btn'
-            value='{$row['id']}'
-            title='Suspend Staff'
-            data-toggle='modal'
-            data-target='#add_Suspension_modal'>
-            Suspension
-        </button>";
+        $sub_array[] = "<span class='icon-border_color staffEditBtn'
+            value='{$row['id']}'></span>";
     }
 
-    /* Edit Button */
-    $edit_style = (
-        $screen == 'staff_creation' && $exit_in_progress
-    )
-        ? "style='opacity:0.4;cursor:not-allowed;pointer-events:none;' title='Edit disabled - Exit in Progress'"
-        : '';
-
-    // $sub_array[] = "<button type='button'
-    //         class='btn btn-outline-secondary stf_loan_advance_btn'
-    //         value='{$row['id']}'
-    //         title='Staff Loan And Advance'
-    //         data-toggle='modal'
-    //         data-target='#view_staff_loan'>
-    //         View
-    //     </button>";
-
-    $sub_array[] = "<span class='icon-border_color staffEditBtn'
-        value='{$row['id']}'
-        $edit_style></span>";
-
-} else {
-
-    $sub_array[] = "<span class='icon-border_color staffEditBtn'
-        value='{$row['id']}'></span>";
-}
 
     $data[] = $sub_array;
 }
+
 
 /* Total Count */
 function count_all_data($pdo)
 {
     return $pdo->query("SELECT COUNT(*) FROM staff_creation")->fetchColumn();
 }
+
 
 /* Output */
 $output = [
@@ -347,3 +508,4 @@ $output = [
 ];
 
 echo json_encode($output);
+?>

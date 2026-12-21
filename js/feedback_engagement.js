@@ -533,12 +533,12 @@ $(document).ready(function () {
             },
 
             function (response) {
-              if (response === "2") {
+              if (response == 2) {
                 swalSuccess(
                   "Success",
                   "Feedback Configuration Added Successfully!",
                 );
-              } else if (response === "1") {
+              } else if (response == 1) {
                 swalSuccess(
                   "Success",
                   "Feedback Configuration Updated Successfully!",
@@ -710,9 +710,9 @@ $(document).ready(function () {
               rating_description,
             },
             function (response) {
-              if (response === "2") {
+              if (response == 2) {
                 swalSuccess("Success", "Rating Added Successfully!");
-              } else if (response === "1") {
+              } else if (response == 1) {
                 swalSuccess("Success", "Rating Updated Successfully!");
               } else {
                 swalError("Error", "Error Occurred!");
@@ -883,9 +883,9 @@ $(document).ready(function () {
             },
 
             function (response) {
-              if (response === "2") {
+              if (response == 2) {
                 swalSuccess("Success", "Poll Added Successfully!");
-              } else if (response === "1") {
+              } else if (response == 1) {
                 swalSuccess("Success", "Poll Updated Successfully!");
               } else {
                 swalError("Error", "Error Occurred!");
@@ -1074,7 +1074,6 @@ async function getBranchNameDropdown({
     });
 
     const instance = branchInstances[dropdownSelector];
-    console.log(instance)
 
     instance.clearStore();
     instance.removeActiveItems();

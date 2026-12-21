@@ -397,13 +397,24 @@ foreach ($result as $row) {
                 font-size:12px;
             '>Cancel</span>";
             break;
+            case 3:
+            $statusBadge = "
+                <span style='
+                    background:#D4EDDA;
+                    color:#155724;
+                    padding:6px 20px;
+                    border-radius:5px;
+                    font-weight:600;
+                    font-size:12px;
+                '>Approved</span>";
+            break;
     }
 
     /* action */
     if ($row['insert_login_id'] == $userid) {
         $action = "<span class='icon-delete delete_reg' data-id='{$row['id']}' data-status='{$row['status']}' data-from-date='{$row['from_date']}'> </span>";
     } elseif ($approval_required == 1) {
-        $action = "<span class='icon-border_color edit_reg' data-id='{$row['id']}' data-staff_id='{$row['insert_login_id']}' data-status='{$row['status']}'</span>";
+        $action = "<span class='icon-border_color edit_reg' data-id='{$row['id']}' data-staff_id='{$row['insert_login_id']}' data-status='{$row['status']}'data-req_type='{$row['req_type']}'data-leave_type='{$row['leave_type']}'</span>";
     } else {
         $action = "<span class='icon-border_color text-secondary' style='pointer-events:none; opacity:0.5;'></span>";
     }

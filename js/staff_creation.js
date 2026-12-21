@@ -56,7 +56,7 @@ $(document).ready(function () {
   let today = new Date().toISOString().split("T")[0];
 
   // Restrict future dates
-  $("#dob, #fam_dob, #anniversary_date").attr("max", today);
+  $("#dob,#cer_dob, #fam_dob, #anniversary_date").attr("max", today);
 
   $("#dob, #fam_dob, #anniversary_date").on("change", function () {
     var dobValue = $(this).val();
@@ -107,16 +107,6 @@ $(document).ready(function () {
       } else if (fieldId === "fam_dob") {
         $("#fam_age").val(age);
       }
-    }
-  });
-
-  $("#exp_type").on("change", function () {
-    const isFresher = $(this).val();
-    if (isFresher === "1") {
-      $(".experience").find("input").val("");
-      $(".experience").find("input").prop("readonly", true);
-    } else {
-      $(".experience").find("input").prop("readonly", false);
     }
   });
 
@@ -509,8 +499,9 @@ $('#year_of_passing').on('blur', function () {
 
     let staff_id = $("#staff_auto_id").val();
     let staff_profile_id = $("#staff_profile_id").val();
-    let exp_type = $("#exp_type").val();
+    // let exp_type = $("#exp_type").val();
     let pre_company = $("#pre_company").val();
+    let pre_cmpy_location = $("#pre_cmpy_location").val();
     let pre_designation = $("#pre_designation").val();
 
     let work_year = $("#work_year").val() || "";
@@ -530,18 +521,18 @@ $('#year_of_passing').on('blur', function () {
     let reason_for_leaving = $("#reason_for_leaving").val();
     let experience_id = $("#experience_id").val();
 
-    var data = ["exp_type"];
+    var data = [];
 
-    if ($("#exp_type").val() == "2") {
       data.push(
         "pre_company",
+        "pre_cmpy_location",
         "pre_designation",
         "work_year",
         "work_month",
         "last_salary",
         "reason_for_leaving",
       );
-    }
+    
 
     var isValid = true;
     data.forEach(function (entry) {
@@ -556,8 +547,8 @@ $('#year_of_passing').on('blur', function () {
         "api/staff_creation/submit_experience_info.php",
         {
           staff_id,
-          exp_type,
           pre_company,
+          pre_cmpy_location,
           pre_designation,
           work_experience,
           last_salary,
@@ -587,8 +578,8 @@ $('#year_of_passing').on('blur', function () {
       { id: id },
       function (response) {
         $("#experience_id").val(id);
-        $("#exp_type").val(response[0].exp_type);
         $("#pre_company").val(response[0].pre_company);
+        $("#pre_cmpy_location").val(response[0].pre_cmpy_location);
         $("#pre_designation").val(response[0].pre_designation);
 
         // Stored value: "3 Years 5 Months"
@@ -635,6 +626,7 @@ $('#year_of_passing').on('blur', function () {
     let pincode = $("#pincode").val();
     let dob = $("#dob").val();
     let age = $("#age").val();
+    let cer_dob = $("#cer_dob").val();
     let blood_group = $("#blood_group").val();
     let gender = $("#gender").val();
     let marital_status = $("#marital_status").val();
@@ -709,6 +701,7 @@ $('#year_of_passing').on('blur', function () {
       personalDetail.append("place", place);
       personalDetail.append("pincode", pincode);
       personalDetail.append("dob", dob);
+      personalDetail.append("cer_dob", cer_dob);
       personalDetail.append("age", age);
       personalDetail.append("blood_group", blood_group);
       personalDetail.append("gender", gender);
@@ -773,6 +766,7 @@ $('#year_of_passing').on('blur', function () {
     let place = $("#place").val();
     let pincode = $("#pincode").val();
     let dob = $("#dob").val();
+    let cer_dob = $("#cer_dob").val();
     let age = $("#age").val();
     let blood_group = $("#blood_group").val();
     let gender = $("#gender").val();
@@ -783,7 +777,7 @@ $('#year_of_passing').on('blur', function () {
     let relieve_date = $("#relieve_date").val();
     let notice_period = $("#notice_period").val();
     let pf_available = $("#pf_available").val();
-    let staff_pf_limit = $("#staff_pf_limit").val();
+    // let staff_pf_limit = $("#staff_pf_limit").val();
     let esi_available = $("#esi_available").val();
     let pt_available = $("#pt_available").val();
     let email = $("#mailid").val();
@@ -855,9 +849,9 @@ $('#year_of_passing').on('blur', function () {
     if (ot_payment == "2") {
       data.push("ot_per_day");
     }
-    if (pf_available == "1") {
-      data.push("staff_pf_limit");
-    }
+    // if (pf_available == "1") {
+    //   // data.push("staff_pf_limit");
+    // }
     // if (branch_admin == "1") {
     //   data.push("branch");
     // }
@@ -935,12 +929,11 @@ $('#year_of_passing').on('blur', function () {
 
       if (
         famInfoRowCount === 0 ||
-        qualInfoRowCount === 0 ||
-        ExpInfoRowCount === 0
+        qualInfoRowCount === 0
       ) {
         swalError(
           "Warning",
-          "Please Fill out Family Info and Qualification Info and Experience Info!",
+          "Please Fill out Family Info and Qualification Info!",
         );
         return false;
       }
@@ -953,6 +946,7 @@ $('#year_of_passing').on('blur', function () {
       staffDetail.append("place", place);
       staffDetail.append("pincode", pincode);
       staffDetail.append("dob", dob);
+      staffDetail.append("cer_dob", cer_dob);
       staffDetail.append("age", age);
       staffDetail.append("blood_group", blood_group);
       staffDetail.append("gender", gender);
@@ -963,7 +957,7 @@ $('#year_of_passing').on('blur', function () {
       staffDetail.append("relieve_date", relieve_date);
       staffDetail.append("notice_period", notice_period);
       staffDetail.append("pf_available", pf_available);
-      staffDetail.append("staff_pf_limit", staff_pf_limit);
+      // staffDetail.append("staff_pf_limit", staff_pf_limit);
       staffDetail.append("esi_available", esi_available);
       staffDetail.append("pt_available", pt_available);
       staffDetail.append("pic", pic);
@@ -1093,16 +1087,10 @@ $('#year_of_passing').on('blur', function () {
       swalError("Warning", "Please Select Company!");
       return;
     }
-
-    // Either Branch OR Department is compulsory
-    if (!branch_id && !department_id) {
-      swalError("Warning", "Please Select Branch or Department!");
-      return;
-    }
     getStaffTable(company_id, branch_id, department_id);
   });
   // Radio Change
-  $("#view_staff").on("click", function () {
+  $("#view_staff,#close_btn").on("click", function () {
 
     let company_id = $("#company_search").val();
     let branch_id = $("#branch_search").val();
@@ -1111,12 +1099,6 @@ $('#year_of_passing').on('blur', function () {
     // Company is compulsory
     if (!company_id) {
       swalError("Warning", "Please Select Company!");
-      return;
-    }
-
-    // Either Branch OR Department is compulsory
-    if (!branch_id && !department_id) {
-      swalError("Warning", "Please Select Branch or Department!");
       return;
     }
 
@@ -1152,7 +1134,7 @@ $(document).on('click', '.staff_status', function () {
     var pf_available = $(this).val();
     if(pf_available =='2'){
       $(".stf_pf_limit").hide();
-      $("#staff_pf_limit").val('');
+      // $("#staff_pf_limit").val('');
     }else{
       $(".stf_pf_limit").show();
     }
@@ -1641,7 +1623,6 @@ async function getExperienceInfoTable() {
 
     var columnMapping = [
       "sno",
-      "exp_type",
       "pre_company",
       "pre_designation",
       "work_experience",
@@ -1709,7 +1690,6 @@ function getExperienceTable() {
     function (response) {
       var columnMapping = [
         "sno",
-        "exp_type",
         "pre_company",
         "pre_designation",
         "work_experience",
@@ -2181,6 +2161,7 @@ async function editStaffProfile(id) {
     $("#pincode").val(data.pincode);
     $("#dob").val(data.dob);
     $("#age").val(data.age);
+    $("#cer_dob").val(data.cer_dob);
     $("#blood_group").val(data.blood_group);
     $("#gender").val(data.gender);
     $("#marital_status").val(data.marital_status).trigger("change");
@@ -2208,7 +2189,7 @@ async function editStaffProfile(id) {
 
     // $("#branch_admin").val(moneyFormatIndia(data.branch_admin));
     $("#pf_available").val(data.pf_available);
-    $("#staff_pf_limit").val(data.staff_pf_limit);
+    // $("#staff_pf_limit").val(data.staff_pf_limit);
     $("#esi_available").val(data.esi_available);
     $("#pt_available").val(data.pt_available);
     $("#total_ctc").val(parseFloat(data.total_ctc));
@@ -2298,7 +2279,7 @@ function enableEditMode() {
   // $("#branch_admin").prop("disabled", true);
   // $("#branch").prop("disabled", true);
   $("#pf_available").prop("disabled", true);
-  $("#staff_pf_limit").prop("disabled", true);
+  // $("#staff_pf_limit").prop("disabled", true);
   $("#esi_available").prop("disabled", true);
   $("#pt_available").prop("disabled", true);
   $("#joining_date").prop("disabled", true);
@@ -2419,7 +2400,7 @@ function resetStaffData() {
   // $("#branch_admin").prop("disabled", false);
   // $("#branch").prop("disabled", false);
   $("#pf_available").prop("disabled", false);
-  $("#staff_pf_limit").prop("disabled", false);
+  // $("#staff_pf_limit").prop("disabled", false);
   $("#esi_available").prop("disabled", false);
   $("#pt_available").prop("disabled", false);
   $("#joining_date").prop("disabled", false);

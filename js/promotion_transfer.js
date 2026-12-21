@@ -300,13 +300,14 @@ $("#view_staff").on("click", function () {
     let pt_available = $("#pt_available").val();
     let esi_available = $("#esi_available").val();
     let pf_available = $("#pf_available").val();
+    // let staff_pf_limit = $("#staff_pf_limit").val();
+
+    // if (pf_available == 1 && (!staff_pf_limit || staff_pf_limit <= 0)) {
+    //     swalError("Warning", "Please Enter Staff PF Limit!");
+    //     $("#staff_pf_limit").focus();
+    //     return false;
+    // }
     let off_type = $("#off_type").val();
-    // let reporting_person = $("#reporting_person").val();
-    // let reporting_person_type = $("#reporting_person")
-    //   .find(":selected")
-    //   .data("type");
-    // let branch_admin = $("#branch_admin").val();
-    // let branch = $("#branch").val();
     let total_ctc = $("#total_ctc").val().replace(/,/g, "");
     let annual_ctc = parseFloat(total_ctc || 0) * 12;
     let staff_profile_id = $("#staff_profile_id").val();
@@ -322,13 +323,10 @@ $("#view_staff").on("click", function () {
         team: team,
         designation: designation,
         off_type: off_type,
-        // reporting_person: reporting_person,
-        // reporting_person_type: reporting_person_type,
-        // branch_admin: branch_admin,
-        // branch: branch,
         pt_available:pt_available,
         esi_available:esi_available,
         pf_available:pf_available,
+        // staff_pf_limit: staff_pf_limit,
         total_ctc: total_ctc,
         annual_ctc: annual_ctc,
         staff_id: staff_id,
@@ -420,7 +418,7 @@ function getStaffTable(company_id, status, department_id, staff_id,branch_id) {
     "#promotion_transfer_table",
     params,
     "api/promotion_transfer/get_staff_list.php",
-    " Staff List",
+    "Staff List",
   );
 }
 
@@ -552,6 +550,14 @@ async function editStaffProfile() {
     $("#esi_available").val(data.esi_available);
     $("#pt_available").val(data.pt_available);
 
+    // if (data.pf_available == 1) {
+    //     $(".stf_pf_limit").show();
+    //     $("#staff_pf_limit").val(data.staff_pf_limit);
+    // } else {
+    //     $(".stf_pf_limit").hide();
+    //     $("#staff_pf_limit").val("");
+    // }
+
     // let selectedLevel = parseInt(
     //   $("#designation option:selected").data("level"),
     // );
@@ -567,6 +573,15 @@ async function editStaffProfile() {
     // $('#esi_available').val(data.esi_available);
     // $('#pt_available').val(data.pt_available);
     $("#total_ctc").val(moneyFormatIndia(data.total_ctc));
+    $("#annual_ctc").val(moneyFormatIndia(data.annual_ctc));
+    $("#ot_payment").val(data.ot_payment);
+    $("#ot_per_day").val(data.ot_per_day);
+
+    if (data.ot_payment == 1) {
+      $(".ot_per_day_div").hide();
+    } else {
+      $(".ot_per_day_div").show();
+    }
     await getTeamList(data.department, data.team);
 
     /* then set selected team */
@@ -923,6 +938,8 @@ function disableAllSections() {
   // $('#esi_available').prop('disabled', true);
   // $('#pt_available').prop('disabled', true);
   $("#total_ctc").prop("disabled", true);
+  $("#ot_payment").prop("disabled", true);
+  $("#ot_per_day").prop("disabled", true);
   $(".ctc_amount").prop("readonly", true);
   $(".ctc_percentage").prop("readonly", true);
 
@@ -959,6 +976,8 @@ function enableIncrementSection() {
   $("#pf_available").prop("disabled", false);
   $("#esi_available").prop("disabled", false);
   $("#pt_available").prop("disabled", false);
+   $("#ot_payment").prop("disabled", false);
+  $("#ot_per_day").prop("disabled", false);
 
   // Enable CTC Table
   $("#ctc_info_table").find("input, select").prop("disabled", false);

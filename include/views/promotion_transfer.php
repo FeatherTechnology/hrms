@@ -86,8 +86,8 @@
                 </div>
             </div>
             <!-- <div class="col-md-12 text-center"> -->
-                
-               <div class="card-body outer_status_card " style="display: none; margin-left: 15px;">
+
+            <div class="card-body outer_status_card " style="display: none; margin-left: 15px;">
 
                 <div class="row ">
 
@@ -121,9 +121,9 @@
                             <input type="text" class="form-control" id="relieve_date" name="relieve_date" placeholder="Relieve Date" tabindex="13" readonly>
                         </div>
                     </div>
-                    
+
                 </div>
-                </div>
+            </div>
             <!-- </div> -->
             <div class="card-body">
                 <div class="col-12 overflow-x-cls">
@@ -157,7 +157,7 @@
         <div id="promotion_transfer_content" style="display: none;">
             <form id="promotion_transfer_form" name="promotion_transfer_form" action="" method="post" enctype="multipart/form-data">
                 <input type="hidden" id="staff_profile_id">
-                <input type="hidden" id="annual_ctc">
+                <input type="hidden" id="annual_ctcs">
                 <div class="row gutters">
                     <div class="col-12">
 
@@ -286,44 +286,50 @@
                             </div>
                         </div>
                         <div class="card mt-3">
-                                <div class="card-header">
-                                    <h5 class="card-title">Statutory Compliance Info</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                                            <div class="form-group">
-                                                <label for="pf_available">PF Available</label><span class="text-danger">*</span>
-                                                <select class="form-control" id="pf_available" name="pf_available" tabindex="35">
-                                                    <option value="">Select PF Availability</option>
-                                                    <option value="1">Yes</option>
-                                                    <option value="2">No</option>
-                                                </select>
-                                            </div>
+                            <div class="card-header">
+                                <h5 class="card-title">Statutory Compliance Info</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                        <div class="form-group">
+                                            <label for="pf_available">PF Available</label><span class="text-danger">*</span>
+                                            <select class="form-control" id="pf_available" name="pf_available" tabindex="35">
+                                                <option value="">Select PF Availability</option>
+                                                <option value="1">Yes</option>
+                                                <option value="2">No</option>
+                                            </select>
                                         </div>
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                    </div>
+                                    <!-- <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12  stf_pf_limit">
                                             <div class="form-group">
-                                                <label for="esi_available">ESI Available</label><span class="text-danger">*</span>
-                                                <select class="form-control" id="esi_available" name="esi_ available" tabindex="36">
-                                                    <option value="">Select ESI Availability</option>
-                                                    <option value="1">Yes</option>
-                                                    <option value="2">No</option>
-                                                </select>
+                                                <label for="staff_pf_limit">Staff PF Limit</label><span class="text-danger">*</span>
+                                                <input type="number" class="form-control" id="staff_pf_limit" name="staff_pf_limit" placeholder="Staff PF Limit" tabindex="34">
                                             </div>
+                                        </div> -->
+                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                        <div class="form-group">
+                                            <label for="esi_available">ESI Available</label><span class="text-danger">*</span>
+                                            <select class="form-control" id="esi_available" name="esi_ available" tabindex="36">
+                                                <option value="">Select ESI Availability</option>
+                                                <option value="1">Yes</option>
+                                                <option value="2">No</option>
+                                            </select>
                                         </div>
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                                            <div class="form-group">
-                                                <label for="pt_available">PT Available</label><span class="text-danger">*</span>
-                                                <select class="form-control" id="pt_available" name="pt_available" tabindex="37">
-                                                    <option value="">Select PT Availability</option>
-                                                    <option value="1">Yes</option>
-                                                    <option value="2">No</option>
-                                                </select>
-                                            </div>
+                                    </div>
+                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                        <div class="form-group">
+                                            <label for="pt_available">PT Available</label><span class="text-danger">*</span>
+                                            <select class="form-control" id="pt_available" name="pt_available" tabindex="37">
+                                                <option value="">Select PT Availability</option>
+                                                <option value="1">Yes</option>
+                                                <option value="2">No</option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        </div>
                     </div>
                 </div>
 
@@ -333,41 +339,33 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <!-- Fields -->
-                            <!-- <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                                <div class="form-group">
-                                    <label for="pf_available">PF Available</label><span class="text-danger">*</span>
-                                    <select class="form-control" id="pf_available" name="pf_available" tabindex="16">
-                                        <option value="">Select PF Availability</option>
-                                        <option value="1">Yes</option>
-                                        <option value="2">No</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                                <div class="form-group">
-                                    <label for="esi_available">ESI Available</label><span class="text-danger">*</span>
-                                    <select class="form-control" id="esi_available" name="esi_available" tabindex="17">
-                                        <option value="">Select ESI Availability</option>
-                                        <option value="1">Yes</option>
-                                        <option value="2">No</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                                <div class="form-group">
-                                    <label for="pt_available">PT Available</label><span class="text-danger">*</span>
-                                    <select class="form-control" id="pt_available" name="pt_available" tabindex="18">
-                                        <option value="">Select PT Availability</option>
-                                        <option value="1">Yes</option>
-                                        <option value="2">No</option>
-                                    </select>
-                                </div>
-                            </div> -->
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                 <div class="form-group">
                                     <label for="total_ctc">Total CTC</label><span class="text-danger">*</span>
                                     <input type="text" class="form-control" id="total_ctc" name="total_ctc" placeholder="Enter Total CTC" tabindex="11">
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                <div class="form-group">
+                                    <label for="annual_ctc"> Annual Salary</label>
+                                    <input type="text" class="form-control" id="annual_ctc" name="annual_ctc" placeholder="Annual CTC" tabindex="47" readonly>
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                                <div class="form-group">
+                                    <label for="ot_payment">OT Payment</label><span class="text-danger">*</span>
+                                    <select class="form-control" id="ot_payment" name="ot_payment" tabindex="48">
+                                        <option value="">Select OT Payment</option>
+                                        <option value="1">CTC Based</option>
+                                        <option value="2">Fixed Amount</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12  ot_per_day_div" style="display: none;">
+                                <div class="form-group">
+                                    <label for="ot_per_day">OT Per Day</label>
+                                    <input type="text" class="form-control" id="ot_per_day" name="ot_per_day" placeholder="Enter OT Per Day" tabindex="49">
                                 </div>
                             </div>
                         </div>
@@ -421,7 +419,7 @@
         <div class="modal-content" style="background-color: white">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLongTitle">Increment Chart</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"  tabindex="1">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" tabindex="1">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

@@ -37,7 +37,6 @@ $(document).ready(function () {
   // edit savings amount
   $(document).on("click", ".savingsEditBtn", async function () {
     let eff_mon_id = $(this).data("id");
-    console.log("ddd", eff_mon_id);
     let savings_amount = $(this).data("savings_amount");
     let effective_month = $(this).data("effective_month");
     $("#model_effective_month_id").val(eff_mon_id);
@@ -524,7 +523,7 @@ function getStaffTable(company_id, branch_id, department_id) {
     "#staff_savings_list",
     params,
     "api/employee_savings_file/get_staff_savings_list.php",
-    " Staff Savings List",
+    "Staff Savings List",
   );
 }
 

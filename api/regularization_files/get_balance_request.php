@@ -41,7 +41,7 @@ if ($req_type == '1') {
                 AND reg.req_type = 1
                 AND reg.leave_type = 0
                 AND YEAR(reg.from_date) = YEAR(CURDATE())
-                AND reg.status IN (0, 1)
+                AND reg.status IN (0, 1,3)
             ) AS cur_month_lop_count
         FROM occupation_info oi
         INNER JOIN shift_creation sc
@@ -104,7 +104,7 @@ if ($req_type == '1') {
             AND reg.staff_profile_id = :staff_id
             AND reg.leave_type = lc.id
             AND YEAR(reg.from_date) = YEAR(CURDATE())
-            AND reg.status IN (0,1)
+            AND reg.status IN (0,1,3)
 
         LEFT JOIN occupation_info oi
             ON oi.id = (
@@ -284,7 +284,7 @@ LEFT JOIN regularization reg
     AND reg.staff_profile_id = :staff_id
     AND YEAR(reg.from_date) = YEAR(CURDATE())
     AND MONTH(reg.from_date) = MONTH(CURDATE())
-    AND reg.status IN (0, 1)
+    AND reg.status IN (0, 1,3)
     AND reg.permission_type = cp.permission_type
 LEFT JOIN occupation_info oi
     ON oi.id = (
@@ -328,7 +328,7 @@ GROUP BY
                 AND reg.staff_profile_id = :used_staff_id
                 AND MONTH(reg.from_date) = MONTH(CURDATE())
                 AND YEAR(reg.from_date) = YEAR(CURDATE())
-                AND reg.status IN (0,1)
+                AND reg.status IN (0,1,3)
         ), 0) AS used_count,
         GREATEST(
             COALESCE((
@@ -350,7 +350,7 @@ GROUP BY
                     AND reg.staff_profile_id = :balance_staff_id
                     AND MONTH(reg.from_date) = MONTH(CURDATE())
                     AND YEAR(reg.from_date) = YEAR(CURDATE())
-                    AND reg.status IN (0,1)
+                    AND reg.status IN (0,1,3)
             ), 0),
             0
         ) AS ave_balance
@@ -399,7 +399,7 @@ END
             WHERE req_type = :req_type
               AND staff_profile_id = :ot_staff_id
               AND company_id = :cmpy_id
-              AND status IN (0,1)
+              AND status IN (0,1,3)
               AND MONTH(from_date) = MONTH(CURDATE())
               AND YEAR(from_date) = YEAR(CURDATE())
         ) AS current_month_ot_count
@@ -447,7 +447,7 @@ else if ($req_type == '5') {
                 AND reg.req_type = 5
                 AND YEAR(reg.from_date) = YEAR(CURDATE())
                 AND MONTH(reg.from_date) = MONTH(CURDATE())
-                AND reg.status IN (0,1)
+                AND reg.status IN (0,1,3)
         ), 0) AS used_count,
 
         GREATEST(
@@ -480,7 +480,7 @@ else if ($req_type == '5') {
                     AND reg.req_type = 5
                     AND YEAR(reg.from_date) = YEAR(CURDATE())
                     AND MONTH(reg.from_date) = MONTH(CURDATE())
-                    AND reg.status IN (0,1)
+                    AND reg.status IN (0,1,3)
             ), 0),
             0
         ) AS ave_balance,
@@ -514,7 +514,7 @@ else if ($req_type == '5') {
                     AND reg.req_type = 5
                     AND YEAR(reg.from_date) = YEAR(CURDATE())
                     AND MONTH(reg.from_date) = MONTH(CURDATE())
-                    AND reg.status IN (0,1)
+                    AND reg.status IN (0,1,3)
             ), 0)
             -
             CASE
@@ -656,7 +656,6 @@ if ($req_type == '3' && $result) {
     $monthStart = date('Y-m-01');
     $monthEnd = date('Y-m-t');
 
-    $totalWeekoff = (float)($result['no_of_days'] ?? 0);
     $usedCount = (float)($result['used_count'] ?? 0);
 
     // Read configured weekday entitlements for this company.
@@ -694,6 +693,37 @@ if ($req_type == '3' && $result) {
             $configuredWeekoffs[$dayNumber] = (int)$weekoff['week_off'];
         }
     }
+    // Count actual occurrences of each configured weekday in current month.
+$actualWeekoffCounts = [];
+
+$start = new DateTimeImmutable($monthStart);
+$end = new DateTimeImmutable($monthEnd);
+
+for ($date = $start; $date <= $end; $date = $date->modify('+1 day')) {
+
+    // Sunday = 1, Monday = 2 ... Saturday = 7
+    $dayNumber = (int)$date->format('w') + 1;
+
+    if (isset($configuredWeekoffs[$dayNumber])) {
+        $actualWeekoffCounts[$dayNumber] =
+            ($actualWeekoffCounts[$dayNumber] ?? 0) + 1;
+    }
+}
+
+// Calculate final monthly entitlement.
+$monthlyEntitlementByDay = [];
+$totalWeekoff = 0;
+
+foreach ($configuredWeekoffs as $dayNumber => $configuredValue) {
+
+    $actualCount = $actualWeekoffCounts[$dayNumber] ?? 0;
+
+    $allowedCount = min($configuredValue, $actualCount);
+
+    $monthlyEntitlementByDay[$dayNumber] = $allowedCount;
+
+    $totalWeekoff += $allowedCount;
+}
 
     // Find suspensions that overlap the current month.
     $suspensionStmt = $pdo->prepare("
@@ -739,7 +769,7 @@ if ($req_type == '3' && $result) {
         // PHP format 'w': Sunday=0 ... Saturday=6; convert to Sunday=1 ... Saturday=7.
         $dayNumber = (int)$date->format('w') + 1;
 
-        if (isset($configuredWeekoffs[$dayNumber])) {
+        if (isset($monthlyEntitlementByDay[$dayNumber])) {
             $suspendedWeekoffCounts[$dayNumber] =
                 ($suspendedWeekoffCounts[$dayNumber] ?? 0) + 1;
         }
@@ -749,9 +779,9 @@ if ($req_type == '3' && $result) {
     $suspensionDeduction = 0;
 
     foreach ($suspendedWeekoffCounts as $dayNumber => $count) {
-        $suspensionDeduction += min(
+       $suspensionDeduction += min(
             $count,
-            $configuredWeekoffs[$dayNumber] ?? 0
+            $monthlyEntitlementByDay[$dayNumber] ?? 0
         );
     }
 

@@ -1,7 +1,7 @@
 <div class="row gutters">
     <div class="col-12">
 
-        <div class="card outer_search_card">
+        <!-- <div class="card outer_search_card">
             <div class="card-header">
                 <div class="card-title"> Search Info </div>
             </div>
@@ -36,7 +36,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- Right Side Buttons -->
         <div class="text-right">

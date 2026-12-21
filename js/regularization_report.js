@@ -53,10 +53,11 @@ $(document).ready(function () {
                 status: status
             };
 
-            serverSideTable(
+           serverSideTable(
                 '#regularization_report_table',
                 data,
-                'api/report_files/get_regularization_report.php'
+                'api/report_files/get_regularization_report.php',
+                'Regularization List'
             );
 
         } else {

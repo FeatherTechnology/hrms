@@ -26,6 +26,7 @@ $district = $_POST['district'];
 $place = $_POST['place'];
 $pincode = $_POST['pincode'];
 $dob = $_POST['dob'];
+$cer_dob = $_POST['cer_dob'];
 $age = $_POST['age'];
 $blood_group = $_POST['blood_group'];
 $gender = $_POST['gender'];
@@ -36,7 +37,6 @@ $joining_date = $_POST['joining_date'];
 $relieve_date = $_POST['relieve_date'];
 $notice_period = $_POST['notice_period'];
 $pf_available = $_POST['pf_available'];
-$staff_pf_limit = $_POST['staff_pf_limit'];
 $esi_available = $_POST['esi_available'];
 $pt_available = $_POST['pt_available'];
 $email = $_POST['email'];
@@ -69,7 +69,7 @@ $staff_profile_id = $_POST['staff_profile_id'];
 $total_amount = $_POST['total_ctc_amount'];
 $ctcDetails = json_decode($_POST['ctcDetails'], true);
 
- $qry = $pdo->query("UPDATE `staff_creation` SET `staff_name`='$staff_name',`staff_type`='$staff_type',`address`='$address',`state`='$state',`district`='$district',`place`='$place',`pincode`='$pincode',`dob`='$dob',`age`='$age',`blood_group`='$blood_group',`pic`='$picture',`gender`='$gender',`marital_status`='$marital_status',`spouse_name`='$spouse_name',`anniversary_date`='$anniversary_date',`joining_date`='$joining_date',`relieve_date`='$relieve_date',`notice_period`='$notice_period',`email`='$email',`mobile1`='$mobile1',`mobile2`='$mobile2',`whatsapp`='$whatsapp',`instagram`='$instagram',`facebook`='$facebook',`acc_holder_name`='$acc_holder_name',`acc_number`='$acc_number',`bank_name`='$bank_name',`bank_branch`='$bank_branch',`ifsc_code`='$ifsc_code',`pf_available`='$pf_available',`esi_available`='$esi_available',
+ $qry = $pdo->query("UPDATE `staff_creation` SET `staff_name`='$staff_name',`staff_type`='$staff_type',`address`='$address',`state`='$state',`district`='$district',`place`='$place',`pincode`='$pincode',`dob`='$dob',`age`='$age',`cer_dob`='$cer_dob',`blood_group`='$blood_group',`pic`='$picture',`gender`='$gender',`marital_status`='$marital_status',`spouse_name`='$spouse_name',`anniversary_date`='$anniversary_date',`joining_date`='$joining_date',`relieve_date`='$relieve_date',`notice_period`='$notice_period',`email`='$email',`mobile1`='$mobile1',`mobile2`='$mobile2',`whatsapp`='$whatsapp',`instagram`='$instagram',`facebook`='$facebook',`acc_holder_name`='$acc_holder_name',`acc_number`='$acc_number',`bank_name`='$bank_name',`bank_branch`='$bank_branch',`ifsc_code`='$ifsc_code',`pf_available`='$pf_available',`esi_available`='$esi_available',
 `pt_available`='$pt_available',`status`=1,`update_login_id`='$user_id', `updated_on`=NOW() WHERE `id`= '$staff_profile_id'");
 
 /* ===============================
@@ -93,7 +93,6 @@ if ($check->rowCount() == 0) {
         assigned_branches='$assigned_branches',
         total_ctc='$total_ctc',
         pf_available ='$pf_available',
-        staff_pf_limit ='$staff_pf_limit',
         esi_available ='$esi_available',
         pt_available ='$pt_available',
         total_earnings = '$total_amount',

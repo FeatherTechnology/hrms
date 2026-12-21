@@ -4,7 +4,6 @@ include "../../moneyFormatIndia.php";
 $staff_profile_id = $_POST['staff_profile_id'];
 $experience_list_arr = array();
 $i = 0;
-$experience_type = ['1'=>'Fresher','2'=>'Experienced']; 
 $qry = $pdo->query("SELECT * FROM experience_info WHERE staff_profile_id = '$staff_profile_id' ");
 
 if ($qry->rowCount() > 0) {
@@ -12,7 +11,6 @@ if ($qry->rowCount() > 0) {
     while ($row = $qry->fetch(PDO::FETCH_ASSOC)) {
 
         $experience_list_arr[$i]['id'] = $row['id'];
-        $experience_list_arr[$i]['exp_type'] = !empty($row['exp_type']) ? $experience_type[$row['exp_type']] : '-';
         $experience_list_arr[$i]['pre_company'] = !empty($row['pre_company']) ? $row['pre_company'] : '-';
         $experience_list_arr[$i]['pre_designation'] = !empty($row['pre_designation']) ? $row['pre_designation'] : '-';
         $experience_list_arr[$i]['work_experience'] = !empty($row['work_experience']) ? $row['work_experience'] : '-';

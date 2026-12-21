@@ -132,7 +132,7 @@
                         <span>OT Hours</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <div style="width: 20px; height: 20px; background-color: #13A89E; border-radius: 3px;"></div>
+                        <div style="width: 20px; height: 20px; background-color: #b1570a; border-radius: 3px;"></div>
                         <span>Advance Attendance / Late Exit</span>
                     </div>
 

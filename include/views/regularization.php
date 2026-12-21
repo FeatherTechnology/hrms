@@ -217,7 +217,7 @@
 
             <div class="card">
                 <div class="card-body">
-                    <div id="regularization_table_div" class="table-divs" style="overflow-x: auto;">
+                    <div id="regularization_table_div" class="table-divs">
                         <table id="regularization_table" class="table custom-table">
                             <thead>
                                 <th>S.No</th>
@@ -484,8 +484,8 @@
                                     <label for="approval_type">Approval</label><span class="text-danger">*</span>
                                     <select class="form-control" id="approval_type" name="approval_type" tabindex="16">
                                         <option value="0">Select Approval Type</option>
-                                        <option value="1">Approved With Benefits</option>
-                                        <option value="3">Approved Without Benefits</option>
+                                        <option value="1" id="approval_with_benefits">Approved With Benefits</option>
+                                        <option value="3" id="approval_without_benefits">Approved Without Benefits</option>
                                         <option value="2">Cancel</option>
                                     </select>
                                 </div>
@@ -573,7 +573,7 @@
 
                     <!-- Advance Attendance -->
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <div style="width: 20px; height: 20px; background-color: #13A89E; border-radius: 3px;"></div>
+                        <div style="width: 20px; height: 20px; background-color: #b1570a; border-radius: 3px;"></div>
                         <span>Advance Attendance / Late Exit</span>
                     </div>
 

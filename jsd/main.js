@@ -147,30 +147,18 @@ jQuery(function ($) {
     } else {
       $(".page-wrapper").addClass("pinned");
       $(".logo").css("visibility", "hidden");
-      // $("#sidebar").off('hover').hover(
-      // 	function () {
-      // 		// console.log("mouseenter");
-      // 		$(".page-wrapper").addClass("sidebar-hovered");
-      // 	},
-      // 	function () {
-      // 		// console.log("mouseout");
-      // 		$(".page-wrapper").removeClass("sidebar-hovered");
-      // 	}
-      // )
     }
   });
   // Pinned sidebar
   $(function () {
     $("#sidebar").hover(
       function () {
-        // console.log("mouseenter");
         $(".page-wrapper").addClass("sidebar-hovered");
         $(".page-wrapper").hasClass("pinned")
           ? $(".logo").css("visibility", "visible")
           : "";
       },
       function () {
-        // console.log("mouseout");
         $(".page-wrapper").removeClass("sidebar-hovered");
         $(".page-wrapper").hasClass("pinned")
           ? $(".logo").css("visibility", "hidden")
@@ -317,6 +305,13 @@ function setdtable(table_id, excelTitle, defaultOrder = [[0, "desc"]]) {
         [10, 25, 50, -1],
         [10, 25, 50, "All"],
       ],
+      // scrollX: true,
+      // scrollCollapse: true,
+      // fixedHeader: {
+      //   header: true,
+      //   footer: false,
+      //   headerOffset: 64,
+      // },
       createdRow: function (row, data, dataIndex) {
         $(row)
           .find("td:first")
@@ -442,6 +437,13 @@ function serverSideTable(tableSelector, params, apiUrl, excelTitle) {
       processing: true,
       serverSide: true,
       serverMethod: "post",
+      // scrollX: true,
+      // scrollCollapse: true,
+      // fixedHeader: {
+      //   header: true,
+      //   footer: false,
+      //   headerOffset: 64,
+      // },
       ajax: {
         url: apiUrl,
         data: function (data) {

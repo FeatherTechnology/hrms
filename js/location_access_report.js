@@ -41,6 +41,8 @@ $(document).ready(function () {
         "#location_access_report_table",
         data,
         "api/report_files/get_location_access_report.php",
+        "Location Access Report",
+
       );
     } else {
       swalError("Warning", "Please Fill The Required Fields!");

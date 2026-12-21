@@ -166,7 +166,7 @@ try {
             $response[] = [
                 'staff_name' => $row['staff_name'],
                 'type'       => 'Advance Attendance',
-                'color'      => '#13A89E',
+                'color'      => '#b1570a',
                 'start'      => date('Y-m-d H:i:s',$entry_time),
                 'end'        => date('Y-m-d H:i:s', $shift_start)
             ];
@@ -502,7 +502,7 @@ try {
                 $response[] = [
                     'staff_name' => $row['staff_name'],
                     'type'       => 'Late Exit',
-                    'color'      => '#13A89E',
+                    'color'      => '#b1570a',
                     'start'      => date(
                         'Y-m-d H:i:s',
                         $shift_end

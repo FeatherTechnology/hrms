@@ -188,6 +188,9 @@ $("#attendance_table").DataTable({
   order: [[0, "asc"]],
   processing: true,
   serverSide: true,
+  scrollX: true,
+  scrollCollapse: true,
+  fixedHeader: true,
 
   ajax: {
     url: "api/attendance_report_files/get_attendance_report.php",

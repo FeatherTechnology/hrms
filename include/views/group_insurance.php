@@ -164,8 +164,12 @@
                                     </div>
                                     <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                         <div class="form-group">
-                                            <label for="pol_start_date">Policy Start Date</label><span class="text-danger">*</span>
-                                            <input type="date" class="form-control" id="pol_start_date" name="pol_start_date" placeholder="Enter Policy Start Date" tabindex="13">
+                                            <label for="pol_start_date">Policy Start Date</label>
+                                            <span class="text-danger">*</span>
+                                            <input type="date" class="form-control"  id="pol_start_date" name="pol_start_date"
+                                                min="<?php echo date('Y-m-01'); ?>"
+                                                placeholder="Enter Policy Start Date"
+                                                tabindex="13">
                                         </div>
                                     </div>
                                     <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
@@ -300,7 +304,7 @@
                             </div>
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                 <div class="form-group">
-                                    <label for="contact_number">Contact Number</label>
+                                    <label for="contact_number">Contact Number</label><span class="text-danger">*</span>
                                     <input type="number" class="form-control" name="contact_number" id="contact_number" tabindex="1" onKeyPress="if(this.value.length==10) return false;" placeholder="Enter Contact Number">
                                 </div>
                             </div>

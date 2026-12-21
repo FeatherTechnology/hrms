@@ -889,70 +889,81 @@ function getStaffInfo() {
 
 /* --- Get User Creation Table --- */
 function getUserCreationTable(company_id, user_type) {
-  let status = $("input[name='outer_list']:checked").val();
 
-  // Change table header
-  if (user_type == 1) {
-    $("#user_creation_table thead").html(`
-      <tr>
-        <th>S.No.</th>
-        <th>Director Name</th>
-        <th>User ID</th>
-        <th>Companies</th>
-        <th>Action</th>
-      </tr>
-    `);
-  } else {
-    $("#user_creation_table thead").html(`
-      <tr>
-        <th>S.No.</th>
-        <th>Staff Name</th>
-        <th>User ID</th>
-        <th>Branch Name</th>
-        <th>Department Name</th>
-        <th>Team Name</th>
-        <th>Designation</th>
-        <th>Mapped Branch</th>
-        <th>Mapped Department</th>
-        <th>Action</th>
-      </tr>
-    `);
-  }
+    let table = $("#user_creation_table");
+    let status = $("input[name='outer_list']:checked").val();
 
-  $.post(
-    "api/user_creation_files/user_creation_list.php",
-    { status, company_id, user_type },
-    function (response) {
-      let userColumn = [];
+    // Destroy existing DataTable
+    if ($.fn.DataTable.isDataTable("#user_creation_table")) {
+        table.DataTable().clear().destroy();
+    }
 
-      if (user_type == 1) {
-        userColumn = [
-          "sno",
-          "director_name",
-          "user_id",
-          "company_names",
-          "action",
-        ];
-      } else {
-        userColumn = [
-          "sno",
-          "staff_name",
-          "user_id",
-          "branch_name",
-          "department_name",
-          "team_name",
-          "designation",
-          "mapping_branch_names",
-          "mapping_department_names",
-          "action",
-        ];
-      }
+    table.find("tbody").empty();
 
-      appendDataToTable("#user_creation_table", response, userColumn);
-      setdtable("#user_creation_table", "User Creation List");
-    },
-    "json",
-  );
+    // Change table header
+    if (user_type == 1) {
+        table.find("thead").html(`
+            <tr>
+                <th>S.No.</th>
+                <th>Director Name</th>
+                <th>User ID</th>
+                <th>Companies</th>
+                <th>Action</th>
+            </tr>
+        `);
+    } else {
+        table.find("thead").html(`
+            <tr>
+                <th>S.No.</th>
+                <th>Staff Name</th>
+                <th>User ID</th>
+                <th>Branch Name</th>
+                <th>Department Name</th>
+                <th>Team Name</th>
+                <th>Designation</th>
+                <th>Mapped Branch</th>
+                <th>Mapped Department</th>
+                <th>Action</th>
+            </tr>
+        `);
+    }
+
+    $.post(
+        "api/user_creation_files/user_creation_list.php",
+        { status, company_id, user_type },
+        function (response) {
+
+            let userColumn = [];
+
+            if (user_type == 1) {
+                userColumn = [
+                    "sno",
+                    "director_name",
+                    "user_id",
+                    "company_names",
+                    "action"
+                ];
+            } else {
+                userColumn = [
+                    "sno",
+                    "staff_name",
+                    "user_id",
+                    "branch_name",
+                    "department_name",
+                    "team_name",
+                    "designation",
+                    "mapping_branch_names",
+                    "mapping_department_names",
+                    "action"
+                ];
+            }
+
+            appendDataToTable("#user_creation_table", response, userColumn);
+            setdtable("#user_creation_table", "User Creation List");
+
+        },
+        "json"
+    );
 }
 
 /* --- Get Menu Sub Menu List --- */
