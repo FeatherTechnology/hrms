@@ -1,202 +1,389 @@
 <div class="row gutters">
 
     <style>
-        /* Remove borders and outlines from the Choices.js search input */
-        .choices__inner input.choices__input {
-            border: none !important;
-            outline: none !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            margin-bottom: 0 !important;
-            /* Prevents awkward spacing */
-        }
+   
+/* ==========================================================
+   CHOICES INPUT
+   ========================================================== */
 
-        /* Ensure the input doesn't stretch weirdly on focus */
-        .choices__inner input.choices__input:focus {
-            border: none !important;
-            outline: none !important;
-            box-shadow: none !important;
-        }
+.choices__inner input.choices__input {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    margin-bottom: 0 !important;
+}
 
-        .hierarchy-chart {
-            width: 100%;
-            overflow: auto;
-            padding: 20px;
-            text-align: center;
-        }
+.choices__inner input.choices__input:focus {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
 
-        /* Tree container */
-        .hierarchy-tree,
-        .hierarchy-child {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
 
-        /* Node wrapper */
-        .hierarchy-node-wrapper {
-            position: relative;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-        }
+/* ==========================================================
+   MAIN HIERARCHY CHART
+   ========================================================== */
 
-        /* =========================
-   NODE
-   ========================= */
+.hierarchy-chart {
+    width: 100%;
+    padding: 20px 10px;
+    text-align: center;
+    overflow: visible;
+    box-sizing: border-box;
+}
 
-        .hierarchy-node {
-            min-width: 160px;
-            max-width: 190px;
 
-            padding: 8px 12px;
+/* ==========================================================
+   NODE WRAPPER
+   ========================================================== */
 
-            background: #fff;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+.hierarchy-node-wrapper {
+    position: relative;
 
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
-            position: relative;
-            z-index: 2;
-        }
+    width: 100%;
+    min-width: 0;
 
-        /* Staff name */
+    margin: 0 auto;
+    box-sizing: border-box;
+}
 
-        .staff-name {
-            font-size: 13px;
-            font-weight: 750;
-            color: #f26b35;
-        }
 
-        /* Designation */
+/* ==========================================================
+   STAFF NODE
+   ========================================================== */
 
-        .designation {
-            margin-top: 3px;
-            font-size: 11px;
-            font-weight: 750;
-            color: #374151;
-        }
+.hierarchy-node {
+    width: 170px;
+    min-width: 150px;
+    max-width: 190px;
 
-        /* Branch / Department / Team */
+    padding: 8px 10px;
 
-        .staff-info {
-            margin-top: 4px;
-            font-size: 10px;
-            color: #666;
-            line-height: 1.3;
-        }
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
 
-        /* =========================
-   CHILDREN
-   ========================= */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 
-        .hierarchy-children {
-            display: flex;
-            justify-content: center;
+    position: relative;
+    z-index: 2;
 
-            gap: 20px;
+    text-align: center;
+    box-sizing: border-box;
+}
 
-            position: relative;
 
-            margin-top: 30px;
-        }
+/* Staff name */
 
-        /* Vertical line from parent */
+.staff-name {
+    font-size: 13px;
+    font-weight: 750;
+    color: #f26b35;
+    overflow-wrap: anywhere;
+}
 
-        .hierarchy-children::before {
-            content: "";
 
-            position: absolute;
+/* Staff count */
 
-            top: -18px;
-            left: 50%;
+.staff-count {
+    color: #198754;
+    font-weight: 1000;
+    margin-left: 3px;
+}
 
-            width: 1px;
-            height: 18px;
 
-            background: #999;
-        }
+/* Designation */
 
-        /* Child */
+.designation {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 750;
+    color: #374151;
+}
 
-        .hierarchy-child {
-            position: relative;
 
-            padding-top: 18px;
-        }
+/* Branch / Department / Team */
 
-        /* Vertical line for child */
+.staff-info {
+    margin-top: 4px;
+    font-size: 10px;
+    color: #666;
+    line-height: 1.3;
+}
 
-        .hierarchy-child::before {
-            content: "";
 
-            position: absolute;
+/* ==========================================================
+   CHILDREN CONTAINER
+   ========================================================== */
 
-            top: 0;
-            left: 50%;
+.hierarchy-children {
 
-            width: 1px;
-            height: 18px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
 
-            background: #999;
-        }
+    justify-content: center;
+    align-items: flex-start;
+    align-content: flex-start;
 
-        /* Horizontal connector */
+    gap: 20px;
 
-        .hierarchy-child:not(:only-child)::after {
-            content: "";
+    position: relative;
 
-            position: absolute;
+    width: 100%;
+    max-width: 100%;
 
-            top: 0;
+    margin: 30px auto 0;
 
-            height: 1px;
+    box-sizing: border-box;
+}
 
-            background: #999;
 
-            left: -10px;
-            right: -10px;
-        }
+/* ==========================================================
+   FIRST LEVEL REPORTING PERSONS
+   Each manager gets an independent column.
+   Automatically adjusts for 2, 3, 4 or more managers.
+   ========================================================== */
 
-        /* First child */
+#hierarchyChart > .hierarchy-node-wrapper >
+.hierarchy-children {
 
-        .hierarchy-child:first-child::after {
-            left: 50%;
-        }
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
 
-        /* Last child */
+    justify-content: center;
+    align-items: flex-start;
 
-        .hierarchy-child:last-child::after {
-            right: 50%;
-        }
+    gap: 20px;
 
-        /* Only one child */
+    width: 100%;
+}
 
-        .hierarchy-children:has(> .hierarchy-child:only-child)::after {
-            display: none;
-        }
 
-        /* =========================
+/* Individual manager column */
+
+#hierarchyChart > .hierarchy-node-wrapper >
+.hierarchy-children > .hierarchy-child {
+
+    flex: 1 1 300px;
+
+    width: auto;
+    min-width: 0;
+
+    max-width: 100%;
+
+    padding-top: 0;
+
+}
+
+
+/* ==========================================================
+   EMPLOYEES UNDER EACH REPORTING PERSON
+   ========================================================== */
+
+.hierarchy-child > .hierarchy-node-wrapper >
+.hierarchy-children {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+
+    width: 100%;
+
+    margin-top: 20px;
+
+    align-items: start;
+}
+
+
+/* Individual staff card wrapper */
+
+.hierarchy-child > .hierarchy-node-wrapper >
+.hierarchy-children > .hierarchy-child {
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+
+}
+
+
+/* Employee card */
+
+.hierarchy-child > .hierarchy-node-wrapper >
+.hierarchy-children > .hierarchy-child >
+.hierarchy-node-wrapper > .hierarchy-node {
+
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+
+    padding: 6px 4px;
+
+}
+
+
+/* ==========================================================
+   CONNECTOR LINES
+   ========================================================== */
+
+.hierarchy-children::before,
+.hierarchy-child::before,
+.hierarchy-child::after {
+
+    display: none !important;
+
+}
+
+
+/* ==========================================================
    MODAL
-   ========================= */
+   ========================================================== */
 
-        .hierarchy-modal-dialog {
-            max-width: 90%;
-            width: 90%;
+.hierarchy-modal-dialog {
 
-            height: 85vh;
+    max-width: 98%;
+    width: 98%;
 
-            margin: 7vh auto;
-        }
+    height: auto;
 
-        .hierarchy-modal-dialog .modal-content {
-            height: 100%;
-        }
+    margin: 2vh auto;
 
-        .hierarchy-modal-dialog .modal-body {
-            overflow: auto;
-        }
+}
+
+.hierarchy-modal-dialog .modal-content {
+
+    height: auto;
+
+}
+
+.hierarchy-modal-dialog .modal-body {
+
+    overflow: visible;
+    padding: 15px;
+
+}
+
+#hierarchyChart {
+
+    width: 100%;
+    overflow: visible;
+    text-align: center;
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 768px) {
+
+    #hierarchyChart > .hierarchy-node-wrapper >
+    .hierarchy-children {
+
+        flex-direction: column;
+        align-items: center;
+
+    }
+
+    #hierarchyChart > .hierarchy-node-wrapper >
+    .hierarchy-children > .hierarchy-child {
+
+        flex: 1 1 100%;
+        width: 100%;
+
+    }
+
+    .hierarchy-child > .hierarchy-node-wrapper >
+    .hierarchy-children {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+    .hierarchy-modal-dialog {
+
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+
+    }
+
+}
+
+/* ==========================================
+   REPORTING HIERARCHY CONNECTOR LINES
+   ========================================== */
+
+/* Parent to child connection */
+.hierarchy-children {
+    position: relative;
+    margin-top: 30px;
+    padding-top: 20px;
+}
+
+/* Vertical line from reporting person */
+.hierarchy-children::before {
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    width: 1px;
+    height: 30px;
+    background: #999;
+    display: block !important;
+}
+
+/* Horizontal line connecting reporting persons */
+.hierarchy-children::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #999;
+    display: block !important;
+}
+
+/* Individual reporting person connector */
+.hierarchy-child {
+    position: relative;
+    padding-top: 20px;
+}
+
+/* Vertical line above each reporting person */
+.hierarchy-child::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 20px;
+    background: #999;
+    display: block !important;
+}
+
+/* Remove individual horizontal connectors */
+.hierarchy-child::after {
+    display: none !important;
+}
+
+/* Only one child: no horizontal line needed */
+.hierarchy-children:has(> .hierarchy-child:only-child)::after {
+    display: none !important;
+}
+
     </style>
 
     <div class="col-12">

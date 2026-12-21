@@ -135,7 +135,7 @@
                         <a href="#" id="userSettings" class="user-settings" data-toggle="dropdown" aria-haspopup="true">
                             <span class="user-name show-username"></span>
                             <span class="avatar">
-                                <img src="img/av1.png" alt="avatar">
+                                <img src="img/av1.png" alt="avatar" class="header-user-pic">
                                 <span class="status online"></span>
                             </span>
                         </a>
@@ -143,13 +143,14 @@
                             <div class="header-profile-actions">
                                 <div class="header-user-profile">
                                     <div class="header-user">
-                                        <img src="img/av1.png" alt="Admin Template">
+                                        <img src="img/av1.png" alt="Admin Template" class="header-user-pic">
                                     </div>
                                     <h5 class="show-username"></h5>
-                                    <p class="show-username"></p>
+                                    <!-- <p class="show-username"></p> -->
                                 </div>
-                                <!-- <a href="#"><i class="icon-user1"></i> My Profile</a> -->
-                                <a href="logout.php" class="logout-link"><i class="icon-log-out1"></i>Log Out</a>
+                                <a href="logout.php" class="logout-link">
+                                    <i class="icon-log-out1"></i>Log Out
+                                </a>
                             </div>
                         </div>
                     </li>

@@ -141,6 +141,15 @@ $(document).ready(function () {
         calculateInsuranceContribution('employer');
     });
 
+    $(document).on('input', '#monthly_deduction', function () {
+
+        let monthly_deduction = parseFloat($(this).val()) || 0;
+        let total_deduction = parseFloat($('#total_deduction').val()) || 0;
+        if (monthly_deduction > total_deduction) {
+            swalError("Warning","Monthly Deduction cannot be greater than Total Deduction");
+            $(this).val('');
+        }
+    });
 
     // Agent creation
     /////Agent Modal////
@@ -181,7 +190,6 @@ $(document).ready(function () {
                     agent_id
                 },
                 function (response) {
-                    console.log(response)
                     if (response == 2) {
                         swalSuccess("Success", "Agent Info Added Successfully!");
                     } else if (response == 1) {
@@ -387,7 +395,10 @@ $(document).ready(function () {
                     swalError("Error", response.message || "Individual Insurance Not Added!");
                     $("#submit_individual_insurance").prop("disabled", false);
                 }
-                getIndividualInsuranceTable(company_id, branch_id, department_id, staff_id);
+
+                if (!company_id  && !staff_id) {
+                    getIndividualInsuranceTable(company_id, branch_id, department_id, staff_id);                    
+                }
             },
 
             error: function () {

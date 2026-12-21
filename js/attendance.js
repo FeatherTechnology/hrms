@@ -271,6 +271,13 @@ function getAttendanceList(company_id, branch_id, dep_id, date) {
       processing: true,
       serverSide: true,
       serverMethod: "post",
+      scrollX: true,
+      scrollCollapse: true,
+      fixedHeader: {
+          header: true,
+          footer: false,
+          headerOffset: 64
+      },
       ajax: {
         url: "api/attendance_files/get_attendance_list.php",
         data: function (data) {

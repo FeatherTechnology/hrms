@@ -134,15 +134,28 @@ function getPageHeaderName() {
   );
 }
 
+
 function getHeaderUserName() {
-  $.post(
-    "api/base_api/getHeaderUserName.php",
-    function (response) {
-      $(".show-username").html(response.user_name);
-    },
-    "json",
-  );
+    $.post(
+        "api/base_api/getHeaderUserName.php",
+        function (response) {
+
+            // Display username in all locations
+            $(".show-username").html(response.user_name);
+
+            // Update both profile images
+            if (response.pic != '') {
+                $(".header-user-pic").attr("src", "uploads/staff_creation/staff_pic/" + response.pic);
+            } else {
+                $(".header-user-pic").attr("src", "img/av1.png");
+            }
+
+        },
+        "json"
+    );
 }
+
+
 
 function getBodyContentPage() {
   const current_page = getCurrentPage();

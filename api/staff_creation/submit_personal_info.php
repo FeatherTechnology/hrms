@@ -26,6 +26,7 @@ $district = $_POST['district'];
 $place = $_POST['place'];
 $pincode = $_POST['pincode'];
 $dob = $_POST['dob'];
+$cer_dob = $_POST['cer_dob'];
 $age = $_POST['age'];
 $blood_group = $_POST['blood_group'];
 $gender = $_POST['gender'];
@@ -90,7 +91,7 @@ try {
 
         $staff_id = $prefix . '-001';
     }
-    $qry = $pdo->query("INSERT INTO `staff_creation`(`company_id`, `staff_id`, `staff_name`, `staff_type`, `address`, `gender`, `state`, `district`, `place`, `pincode`, `dob`, `age`, `blood_group`, `marital_status`, `spouse_name`, `anniversary_date`, `email`, `mobile1`, `mobile2`, `whatsapp`, `instagram`, `facebook`,`status`, `insert_login_id`, `created_on` ) VALUES ('$company_id','$staff_id','$staff_name','2','$address','$gender','$state','$district','$place','$pincode','$dob', '$age','$blood_group','$marital_status','$spouse_name','$anniversary_date','$email','$mobile1','$mobile2','$whatsapp','$instagram','$facebook','0','$user_id',CURRENT_TIMESTAMP())");
+    $qry = $pdo->query("INSERT INTO `staff_creation`(`company_id`, `staff_id`, `staff_name`, `staff_type`, `address`, `gender`, `state`, `district`, `place`, `pincode`, `dob`, `age`, `cre_dob`, `blood_group`, `marital_status`, `spouse_name`, `anniversary_date`, `email`, `mobile1`, `mobile2`, `whatsapp`, `instagram`, `facebook`,`status`, `insert_login_id`, `created_on` ) VALUES ('$company_id','$staff_id','$staff_name','2','$address','$gender','$state','$district','$place','$pincode','$dob', '$age','$cer_dob','$blood_group','$marital_status','$spouse_name','$anniversary_date','$email','$mobile1','$mobile2','$whatsapp','$instagram','$facebook','0','$user_id',CURRENT_TIMESTAMP())");
     if ($qry) {
         $result = 1; // Insert successful
     }

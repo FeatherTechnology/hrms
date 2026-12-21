@@ -137,7 +137,7 @@
                                             </div>
                                             <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
                                                 <div class="form-group">
-                                                    <label for="dob">DOB</label>
+                                                    <label for="dob">DOB (actual DOB)</label>
                                                     <input type="date" class="form-control personal_info_disble" id="dob" name="dob" placeholder="Date of Birth" tabindex="4">
                                                 </div>
                                             </div>
@@ -145,6 +145,12 @@
                                                 <div class="form-group">
                                                     <label for="age"> Age</label>
                                                     <input type="number" class="form-control  personal_info_disble" id="age" name="age" readonly placeholder="Age" tabindex="5">
+                                                </div>
+                                            </div>
+                                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
+                                                <div class="form-group">
+                                                    <label for="cer_dob">DOB (certificate DOB)</label>
+                                                    <input type="date" class="form-control personal_info_disble" id="cer_dob" name="cer_dob" placeholder="Date of Birth" tabindex="4">
                                                 </div>
                                             </div>
                                             <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12">
@@ -343,7 +349,7 @@
                             </div>
                             <div class="card">
                                 <div class="card-header">
-                                    <div class="card-title">Experience Info <span class="text-danger">*</span>
+                                    <div class="card-title">Experience Info 
                                         <button type="button" class="btn btn-primary" id="add_experience" name="add_experience" data-toggle="modal" data-target="#add_experience_info_modal" onclick="getExperienceTable()" style="padding: 5px 35px; float: right;" tabindex='25'><span class="icon-add"></span></button>
                                     </div>
                                 </div>
@@ -355,7 +361,6 @@
                                                     <thead>
                                                         <tr>
                                                             <th width="20">S.NO</th>
-                                                            <th>Experience Type</th>
                                                             <th>Previous Company</th>
                                                             <th>Designation</th>
                                                             <th>Work Experience</th>
@@ -483,12 +488,12 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12  stf_pf_limit">
+                                        <!-- <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12  stf_pf_limit">
                                             <div class="form-group">
                                                 <label for="staff_pf_limit">Staff PF Limit</label><span class="text-danger">*</span>
                                                 <input type="number" class="form-control" id="staff_pf_limit" name="staff_pf_limit" placeholder="Staff PF Limit" tabindex="34">
                                             </div>
-                                        </div>
+                                        </div> -->
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                             <div class="form-group">
                                                 <label for="esi_available">ESI Available</label><span class="text-danger">*</span>
@@ -560,9 +565,9 @@
                                         </div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                             <div class="form-group">
-                                                <label for="off_type">Type</label><span class="text-danger">*</span>
+                                                <label for="off_type">Attendance Location </label><span class="text-danger">*</span>
                                                 <select class="form-control" id="off_type" name="off_type" tabindex="43">
-                                                    <option value="">Select Type</option>
+                                                    <option value="">Select Attendance Location</option>
                                                     <option value="1">Branch</option>
                                                     <option value="2">AnyWhere</option>
                                                     <option value="3">Multiple Branch</option>
@@ -580,7 +585,7 @@
                                         </div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                             <div class="form-group">
-                                                <label for="shift">Shift</label><span class="text-danger">*</span>
+                                                <label for="shift">Shift Timing</label><span class="text-danger">*</span>
                                                 <select class="form-control" id="shift" name="shift" tabindex="45">
                                                     <option value="">Select Shift</option>
                                                 </select>
@@ -625,13 +630,13 @@
                                         <!-- Fields -->
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                             <div class="form-group">
-                                                <label for="total_ctc">Total CTC Per Month</label><span class="text-danger">*</span>
+                                                <label for="total_ctc">Total Salary Per Month</label><span class="text-danger">*</span>
                                                 <input type="number" class="form-control" id="total_ctc" name="total_ctc" placeholder="Enter Total CTC Per Month" tabindex="46">
                                             </div>
                                         </div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                             <div class="form-group">
-                                                <label for="annual_ctc"> Annual CTC</label>
+                                                <label for="annual_ctc"> Annual Salary</label>
                                                 <input type="text" class="form-control" id="annual_ctc" name="annual_ctc" placeholder="Annual CTC" tabindex="47" readonly>
                                             </div>
                                         </div>
@@ -1009,7 +1014,7 @@
                     <form id="experience_form">
                         <div class="row">
                             <input type="hidden" name="experience_id" id='experience_id'>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
+                            <!-- <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
                                 <div class="form-group">
                                     <label for="exp_type">Experience Type</label><span class="text-danger">*</span>
                                     <select class="form-control" id="exp_type" name="exp_type" tabindex="1">
@@ -1018,12 +1023,18 @@
                                         <option value="2">Experienced</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 experience">
                                 <div class="form-group">
                                     <label for="pre_company">Previous Company</label><span class="text-danger">*</span>
                                     <input type="text" class="form-control" name="pre_company" id="pre_company" tabindex="1" placeholder="Enter Previous Company">
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 experience">
+                                <div class="form-group">
+                                    <label for="pre_cmpy_location">Prev. Company Location</label><span class="text-danger">*</span>
+                                    <input type="text" class="form-control" name="pre_cmpy_location" id="pre_cmpy_location" tabindex="1" placeholder="Enter Previous Company Location">
                                 </div>
                             </div>
 
@@ -1097,7 +1108,6 @@
                                 <tr>
 
                                     <th width="20">S.NO</th>
-                                    <th>Experience Type</th>
                                     <th>Previous Company</th>
                                     <th>Designation</th>
                                     <th>Work Experience</th>
@@ -1124,7 +1134,7 @@
         <div class="modal-content" style="background-color: white">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLongTitle">Add Suspension Info</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"  tabindex="1">
+                <button type="button" id="close_btn" class="close" data-dismiss="modal" aria-label="Close"  tabindex="1" >
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -1188,7 +1198,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" data-dismiss="modal" tabindex="1" >Close</button>
+                <button class="btn btn-secondary" id="close_btn" data-dismiss="modal" tabindex="1"  >Close</button>
             </div>
         </div>
     </div>

@@ -157,7 +157,23 @@ try {
      *
      * ==========================================================
      */
+        function getTotalReportingCount($children) {
 
+            $count = 0;
+
+            foreach ($children as $child) {
+
+                // Count current employee
+                $count++;
+
+                // Count all employees below this employee
+                $count += getTotalReportingCount(
+                    $child['children'] ?? []
+                );
+            }
+
+            return $count;
+        }
     function getHierarchyChildren(
         PDO $pdo,
         $reportingPersonId,
@@ -456,6 +472,9 @@ try {
                     $visited
                 );
             }
+            $child['children_count'] = getTotalReportingCount(
+                $child['children']
+            );
 
 
             /*
@@ -488,51 +507,25 @@ try {
 
 
     $hierarchy = [
+    'staff_id' => $root['reporting_person'],
+    'staff_name' => $root['staff_name'],
+    'designation_name' => $root['designation_name'] ?? '',
+    'branch_name' => '',
+    'department_name' => '',
+    'team_name' => '',
 
-        /*
-         * Root Staff / Director ID
-         */
-        'staff_id' =>
-        $root['reporting_person'],
+    'children' => getHierarchyChildren(
+        $pdo,
+        $root['reporting_person_id'],
+        $root['company_id'],
+        $visited
+    )
+];
 
-        /*
-         * Root Name
-         */
-        'staff_name' =>
-        $root['staff_name'],
-
-        /*
-         * Root Designation
-         */
-        'designation_name' =>
-        $root['designation_name'] ?? '',
-
-        /*
-         * Root Director does not have staff occupation
-         * information.
-         */
-        'branch_name' => '',
-
-        'department_name' => '',
-
-        'team_name' => '',
-
-        /*
-         * Get complete hierarchy
-         */
-        'children' =>
-        getHierarchyChildren(
-
-            $pdo,
-
-            $root['reporting_person_id'],
-
-            $root['company_id'],
-
-            $visited
-        )
-
-    ];
+// ADD THIS
+$hierarchy['children_count'] = getTotalReportingCount(
+    $hierarchy['children']
+);
 
 
     /*

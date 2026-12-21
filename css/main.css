@@ -9689,6 +9689,13 @@ div.dt-button-collection.four-column > :last-child {
 }
     width: 600px !important;
 }
+.swal2-styled.swal2-confirm{
+  background-color: #4a5258 !important;
+}
+.swal2-styled.swal2-confirm:focus{
+  box-shadow: 0 0 0 3px #4a5258 !important;
+}
+
 
 
 

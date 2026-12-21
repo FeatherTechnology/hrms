@@ -3,51 +3,25 @@ $(document).ready(function () {
     $("#exit_detail_div input").css("border", "1px solid #cecece");
     $("#exit_detail_div select").css("border", "1px solid #cecece");
     $("#exit_detail_div textarea").css("border", "1px solid #cecece");
-    let company_id = $("#company_search").val();
-    let branch_id = $("#branch_search").val();
-    let department_id = $("#department_search").val();
     swapTableAndCreation();
-    getStaffTable(company_id, branch_id, department_id);
+    getStaffTable();
   });
 
-  // Radio Change
-  $("#view_staff").on("click", function () {
 
-    let company_id = $("#company_search").val();
-    let branch_id = $("#branch_search").val();
-    let department_id = $("#department_search").val();
-
-    // Company is compulsory
-    if (!company_id) {
-      swalError("Warning", "Please Select Company!");
-      return;
-    }
-
-    // Either Branch OR Department is compulsory
-    if (!branch_id && !department_id) {
-      swalError("Warning", "Please Select Branch or Department!");
-      return;
-    }
-
-    $(".radio-card").show();
-
-    getStaffTable(company_id, branch_id, department_id);
-  });
-
-  $("#company_search").on("change", function () {
-    let company_id = $(this).val();
-    if (company_id) {
-      getBranchList(company_id, "#branch_search");
-      getDepartmentList(company_id, "#department_search", "");
-    } else {
-      $("#branch_search")
-        .empty()
-        .append('<option value="">Select Branch Name</option>');
-      $("#department_search")
-        .empty()
-        .append('<option value="">Select Department</option>');
-    }
-  });
+  // $("#company_search").on("change", function () {
+  //   let company_id = $(this).val();
+  //   if (company_id) {
+  //     getBranchList(company_id, "#branch_search");
+  //     getDepartmentList(company_id, "#department_search", "");
+  //   } else {
+  //     $("#branch_search")
+  //       .empty()
+  //       .append('<option value="">Select Branch Name</option>');
+  //     $("#department_search")
+  //       .empty()
+  //       .append('<option value="">Select Department</option>');
+  //   }
+  // });
 
   // $('#staff_type').on('change', function () {
   //     toggleReportingField();
@@ -93,13 +67,19 @@ $(document).ready(function () {
     staff_id
   );
 });
+ $(document).on('click', '.bck_to_staff_creation', function () {
+  const staff_id = $(this).val();
+
+  swalConfirm(
+    "Are you sure?",
+    "Do you want to move this staff member?",
+    moveTOStaffCreation,
+    staff_id
+  );
+});
 
   $("#submit_staff_exit").click(function (event) {
     event.preventDefault();
-
-    let company_id = $("#company_search").val();
-    let branch_id = $("#branch_search").val();
-    let department_id = $("#department_search").val();
 
     // Validation
     let staff_profile_id = $("#staff_profile_id").val();
@@ -144,7 +124,7 @@ $(document).ready(function () {
             if (response == "1") {
               swalSuccess("Success", "Staff Exit Added Successfully!");
 
-              getStaffTable(company_id, branch_id, department_id);
+              getStaffTable();
               swapTableAndCreation();
             } else {
               swalError("Error", "Something Went Wrong");
@@ -171,16 +151,12 @@ function swapTableAndCreation() {
 }
 
 $(function () {
-  getCompanyName("#company_search");
+  getStaffTable();
 });
 
-function getStaffTable(company_id, branch_id, department_id) {
+function getStaffTable() {
   let status = "";
   let params = {
-    company_id: company_id,
-    branch_id: branch_id,
-    department_id: department_id,
-    status: status,
     screen :""
   };
   serverSideTable(
@@ -630,6 +606,26 @@ function checkStaffLoanBeforeExit(staff_id) {
     },
     error: function () {
       swalError("Error", "Unable to check staff loan/advance balance.");
+    }
+  });
+}
+function moveTOStaffCreation(staff_id) {
+  $.ajax({
+    url: "api/staff_creation/move_to_staff_creation.php",
+    type: "POST",
+    dataType: "json",
+    data: { staff_id: staff_id },
+    success: function (response) {
+      if (response == 1) {
+       swalSuccess("Success", "Moved Successfully");
+        getStaffTable();
+      }else{
+           swalError("Error", "Unable to Move staff Creation.");
+      }
+
+    },
+    error: function () {
+      swalError("Error", "Unable to Move staff Creation.");
     }
   });
 }

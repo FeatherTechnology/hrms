@@ -147,41 +147,66 @@ $(document).ready(function () {
   });
 
   // edit regularization
-  $(document).on("click", ".edit_reg", function () {
+$(document).on("click", ".edit_reg", function () {
+
     let id = $(this).data("id");
-    let staff_id = $(this).data("staff_id");
+    let req_type = $(this).data("req_type");
+    let leave_type = $(this).data("leave_type");
     let status = $(this).data("status");
     let appfrom = $(this).data("appfrom");
+
     let currentdate = new Date();
 
     if (status == "1") {
-      // swalError("Error", "This request has already been approved");
-      let appFromDate = new Date(appfrom);
 
-      // if (appFromDate > currentdate) {
-      // app_from date is greater than current date
-      $("#back_btn,.staff_info_div,.approval_div").show();
+        let appFromDate = new Date(appfrom);
 
-      $(".add_reg,.regularization_list").hide();
+        $("#back_btn,.staff_info_div,.approval_div").show();
+        $(".add_reg,.regularization_list").hide();
 
-      $("#hidden_id").val(id);
-      getedituserdetails(id);
-      // } else {
-      //   swalError("Error", "This request has already Approved.");
-      // }
+        $("#hidden_id").val(id);
+
+        getedituserdetails(id);
+
     } else if (status == "2") {
-      swalError("Warning", "This request has already been cancelled");
+
+        swalError("Warning", "This request has already been cancelled");
+
     } else {
-      $("#back_btn,.staff_info_div,.approval_div").show();
 
-      $(".add_reg,.regularization_list").hide();
+        $("#back_btn,.staff_info_div,.approval_div").show();
+        $(".add_reg,.regularization_list").hide();
 
-      $("#hidden_id").val(id);
+        $("#hidden_id").val(id);
 
-      getedituserdetails(id);
+        getedituserdetails(id);
     }
-  });
 
+   // Initially show both options
+    $("#approval_with_benefits").show();
+    $("#approval_without_benefits").show();
+
+    // Reset approval text
+    $("#approval_with_benefits").text("Approved With Benefits");
+
+    if (req_type == "2") {
+
+        // Permission: Change label to Approval
+        $("#approval_with_benefits").text("Approved");
+        $("#approval_without_benefits").hide();
+
+    } else if (req_type == "1" && leave_type == "0") {
+
+        // Leave type 0: Change label to Approval
+        $("#approval_with_benefits").text("Approved");
+        $("#approval_without_benefits").hide();
+
+    }
+
+    // Reset dropdown
+    $("#approval_type").val("0");
+
+    });
   // request type change
   $("#req_type").change(function () {
     let cmpy_id = $("#cmpy_id").val();
@@ -441,19 +466,32 @@ $(document).ready(function () {
         return false;
       }
     }
-
     const req_type = parseInt(collData["req_type"], 10);
-    const balance_req = parseFloat(collData["balance_req"]) || 0;
+    const leave_type = collData["leave_type"];
 
+    const available = Number(availableBalance) || 0;
+    const balance_req = Number(collData["balance_req"]) || 0;
+
+    // Numeric balance validation (skip LOP)
+    if (
+        [1, 3, 5].includes(req_type) &&
+        !(req_type == 1 && leave_type == "0") &&
+        available <= 0
+    ) {
+        swalError("Warning", "No balance available.");
+        return false;
+    }
+
+    // Existing excess balance validation
     if ([1, 2, 3].includes(req_type) && balance_req < 0) {
-      let excessDays = Math.abs(balance_req);
+        let excessDays = Math.abs(balance_req);
 
-      swalError(
-        "Error",
-        `You don't have enough balance. You have applied ${excessDays} more day(s) than your available balance.`,
-      );
+        swalError(
+            "Error",
+            `You don't have enough balance. You have applied ${excessDays} more day(s) than your available balance.`
+        );
 
-      return false;
+        return false;
     }
 
     if (!isValid) {
@@ -578,8 +616,8 @@ $(document).ready(function () {
   });
 
   $(document).on("click", ".att_details_chart", function () {
-    let staff_profile_id = $("#stf_if").val();
-    let from_date = $("#att_date").val();
+    let staff_profile_id = $("#stf_prf_id").val();
+    let from_date = $("#from_date").val();
     loadAttendanceChart(staff_profile_id,from_date);
   });
 
@@ -686,6 +724,9 @@ function getregularizationlist(type) {
       processing: true,
       serverSide: true,
       serverMethod: "post",
+      scrollX: true,
+      scrollCollapse: true,
+      fixedHeader: true,
       ajax: {
         url: "api/regularization_files/get_regularization_list.php",
         data: function (data) {
@@ -1473,55 +1514,68 @@ function formatTime(time) {
 
 let approval_required = "";
 
+
 function userTypeIdentification() {
-  $.post(
-    "api/regularization_files/user_type_identification.php",
-    {},
-    function (response) {
-      const {
-        approval_required,
-        user_type,
-        allowed_request_type = "",
-        approval_view,
-      } = JSON.parse(response);
+    $.post(
+        "api/regularization_files/user_type_identification.php",
+        {},
+        function (response) {
 
-      const hasRequestPermission = allowed_request_type
-        .split(",")
-        .includes("1");
+            const {
+                user_type,
+                allowed_request_type = "",
+                approval_required,
+                approval_view
+            } = JSON.parse(response);
 
-      // Request UI
-      $("#request_div, .add_reg").toggle(hasRequestPermission);
+            // Check whether Request type has any value
+            const hasRequestPermission =
+                allowed_request_type.trim() !== "";
 
-      // Approval UI
-      const showMyApproval =
-        approval_required == "1" ||
-        (approval_required == "2" && approval_view == "1");
+            // User Type 1: Only Approval
+            if (user_type == "1") {
 
-      $("#approval_div").toggle(showMyApproval);
+                $("#request_div, .add_reg").hide();
+                $("#approval_div").show();
 
-      // Default selected radio
-      if (user_type == "1") {
-        $('input[name="regularization_type"][value="Approval"]').prop(
-          "checked",
-          true,
-        );
-        getregularizationlist("Approval");
-      } else if (hasRequestPermission) {
-        $('input[name="regularization_type"][value="Request"]').prop(
-          "checked",
-          true,
-        );
-        getregularizationlist("Request");
-      } else {
-        $('input[name="regularization_type"][value="Approval"]').prop(
-          "checked",
-          true,
-        );
-        getregularizationlist("Approval");
-      }
-    },
-  );
+                $('input[name="regularization_type"][value="Approval"]')
+                    .prop("checked", true);
+
+                getregularizationlist("Approval");
+
+            } else {
+
+                // Request UI
+                $("#request_div, .add_reg").toggle(hasRequestPermission);
+
+                // Approval UI
+                const showMyApproval =
+                    approval_required == "1" ||
+                    (approval_required == "2" && approval_view == "1");
+
+                $("#approval_div").toggle(showMyApproval);
+
+                // Default selected radio
+                if (hasRequestPermission) {
+
+                    $('input[name="regularization_type"][value="Request"]')
+                        .prop("checked", true);
+
+                    getregularizationlist("Request");
+
+                } else if (showMyApproval) {
+
+                    $('input[name="regularization_type"][value="Approval"]')
+                        .prop("checked", true);
+
+                    getregularizationlist("Approval");
+
+                }
+            }
+        }
+    );
 }
+
 
 function getLeaveDays() {
   let fromDate = $("#from_date").val();
@@ -1714,4 +1768,139 @@ function formatPermissionBalance(value, permissionType) {
   const minutes = totalMinutes % 60;
 
   return `${days} D ${hours} H ${minutes} M`;
+}
+let attendanceDetailsChart = null;
+function loadAttendanceChart(staff_profile_id,from_date) { 
+    $.ajax({
+        url: "api/regularization_files/get_attendance_chart_details.php",
+        type: "POST",
+        dataType: "json",
+        data: {
+            staff_profile_id: staff_profile_id,
+            from_date :from_date
+        },
+        success: function (response) {
+            if (response.status === "success") {
+                let data = response.data;
+                let calendarDays = Number(data.calendar_days) || 0;
+
+                function percentage(days) {
+                    return calendarDays > 0 ? (days / calendarDays) * 100 : 0;
+                }
+
+                function formatPercent(value) {
+                    return value.toFixed(2).replace(/\.?0+$/, "") + "%";
+                }
+
+                $("#attendance_chart_month").text(data.month);
+
+                $("#chart_calendar_days").text(data.calendar_days);
+                $("#chart_present_days").text(data.present_days);
+                $("#chart_paid_leave_days").text(data.paid_leave_days);
+                $("#chart_weekoff_days").text(data.weekoff_days);
+                $("#chart_holiday_days").text(data.holiday_days);
+                $("#chart_lop_days").text(data.lop_days);
+                $("#chart_payable_days").text(data.payable_days);
+
+                $("#chart_present_percent").text(formatPercent(percentage(data.present_days)));
+                $("#chart_paid_leave_percent").text(formatPercent(percentage(data.paid_leave_days)));
+                $("#chart_weekoff_percent").text(formatPercent(percentage(data.weekoff_days)));
+                $("#chart_holiday_percent").text(formatPercent(percentage(data.holiday_days)));
+                $("#chart_lop_percent").text(formatPercent(percentage(data.lop_days)));
+                $("#chart_payable_percent").text(formatPercent(percentage(data.payable_days)));
+
+                let labels = [
+                    "Calendar Days",
+                    "Present",
+                    "Paid Leave",
+                    "Week Off",
+                    "Holiday",
+                    "LOP",
+                    "Payable Days"
+                ];
+
+                let days = [
+                    calendarDays,
+                    Number(data.present_days),
+                    Number(data.paid_leave_days),
+                    Number(data.weekoff_days),
+                    Number(data.holiday_days),
+                    Number(data.lop_days),
+                    Number(data.payable_days)
+                ];
+
+                if (attendanceDetailsChart) {
+                    attendanceDetailsChart.destroy();
+                }
+
+                attendanceDetailsChart = new Chart(document.getElementById("att_details_chart"), {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: "Days",
+                            data: days,
+                            backgroundColor: [
+                                "#64748b",
+                                "#28a745",
+                                "#36a2ae",
+                                "#7952b3",
+                                "#fd8c28",
+                                "#e74c6b",
+                                "#208b83"
+                            ],
+                            borderRadius: 6,
+                            barThickness: 25
+                        }]
+                    },
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        let index = context.dataIndex;
+                                        let value = days[index];
+                                        return value + " Days (" + formatPercent(percentage(value)) + ")";
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: calendarDays,
+                                ticks: {
+                                    stepSize: 5,
+                                    precision: 0
+                                },
+                                title: {
+                                    display: true,
+                                    text: "Number of Days"
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+
+                $("#attDetailsChartModal").modal("show");
+            } else {
+                Swal.fire("Warning", response.message, "warning");
+            }
+        },
+        error: function (xhr) {
+            console.error(xhr.responseText);
+            Swal.fire("Error", "Unable to fetch attendance details", "error");
+        }
+    });
 }

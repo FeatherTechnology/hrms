@@ -167,51 +167,36 @@ try {
          * ======================================================
          */
 
-        $stmt = $pdo->prepare("SELECT
-
-                oi.designation
+       $stmt = $pdo->prepare("
+            SELECT dsg.designation_level
 
             FROM staff_creation sc
 
             INNER JOIN occupation_info oi
-
                 ON oi.id = (
-
                     SELECT MAX(oi2.id)
-
                     FROM occupation_info oi2
-
                     WHERE oi2.staff_profile_id = sc.id
-
                     AND (
-
-                            oi2.effective_from IS NULL
-
-                            OR oi2.effective_from <= NOW()
-
+                        oi2.effective_from IS NULL
+                        OR oi2.effective_from <= NOW()
                     )
-
                 )
 
+            INNER JOIN designation_creation dsg
+                ON dsg.id = oi.designation
+
             WHERE sc.id = ?
-
             AND sc.company_id = ?
-
             AND sc.status IN (1,2,3)
 
             LIMIT 1
-
         ");
 
-
         $stmt->execute([
-
             $person_id,
-
             $company_id
-
         ]);
-
 
         $designation = $stmt->fetchColumn();
 
@@ -259,43 +244,30 @@ try {
         CASE
 
             WHEN EXISTS (
-
                 SELECT 1
-
                 FROM reporting_person_mapping rpm2
-
                 WHERE rpm2.reporting_staff = sc.id
-
                 AND rpm2.reporting_person_id != ?
-
             )
-
             THEN 1
-
             ELSE 0
-
         END AS is_mapped
 
     FROM staff_creation sc
 
     INNER JOIN occupation_info oi
         ON oi.id = (
-
             SELECT MAX(oi2.id)
-
             FROM occupation_info oi2
-
             WHERE oi2.staff_profile_id = sc.id
-
             AND (
-                    oi2.effective_from IS NULL
-                    OR oi2.effective_from <= NOW()
+                oi2.effective_from IS NULL
+                OR oi2.effective_from <= NOW()
             )
-
         )
 
     LEFT JOIN branch_creation bc
-        ON bc.id = oi.branch_id
+        ON bc.id = oi.branch_id 
 
     LEFT JOIN department_creation dc
         ON dc.id = oi.department
@@ -307,10 +279,8 @@ try {
         ON dsg.id = oi.designation
 
     WHERE sc.company_id = ?
-
     AND sc.status IN (1,2,3)
-
-    AND oi.designation > ?
+    AND dsg.designation_level > ?
 
     ORDER BY sc.staff_name ASC
 

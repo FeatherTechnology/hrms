@@ -259,7 +259,6 @@ $(document).ready(function () {
                     agent_id
                 },
                 function (response) {
-                    console.log(response)
                     if (response == 2) {
                         swalSuccess("Success", "Agent Info Added Successfully!");
                     } else if (response == 1) {
@@ -400,44 +399,69 @@ $(document).ready(function () {
 
     $(document).on("click", ".add_insurance_staff", function () {
 
-        let row = $(this).closest("tr");
-        let staff_id = $(this).data("staff-id");
-        let nominee_id = row.find(".nominee_select").val();
-        let premium_amount = parseFloat(row.find(".premium_amount").text()) || 0;
-        let group_insurance_id = $("#group_insurance_id").val();
+    let row = $(this).closest("tr");
 
-        if (!nominee_id) {
-            swalError("Warning", "Please select a nominee for this staff member.");
-            return;
-        }
+    let staff_id = $(this).data("staff-id");
+    let nominee_id = row.find(".nominee_select").val();
 
-        $.ajax({
-            url: "api/group_insurance_files/add_insurance_staff.php",
-            type: "POST",
-            data: {
-                group_insurance_id: group_insurance_id,
-                staff_id: staff_id,
-                nominee_id: nominee_id,
-                premium_amount: premium_amount
-            },
-            success: function (response) {
-                response = $.trim(response);
+    let policy_start_date = row.find(".staff_policy_date").val();
 
-                if (response == 1) {
-                    swalSuccess("Staff added successfully");
-                    editGroupInsuranceData(group_insurance_id);
-                } else if (response == 3) {
-                    swalError("Staff is already included in this insurance.");
-                    editGroupInsuranceData(group_insurance_id);
-                } else {
-                    swalError("Failed to add staff");
-                }
-            },
-            error: function () {
-                swalError("Error", "Unable to add staff!");
+    let premium_amount = parseFloat(row.find(".staff_premium_input").val()) || 0;
+
+    let group_insurance_id = $("#group_insurance_id").val();
+
+    // Validate nominee
+    if (!nominee_id) {
+        swalError("Warning", "Please select a nominee for this staff member.");
+        return;
+    }
+
+    // Validate policy start date
+    if (!policy_start_date) {
+        swalError("Warning", "Please select the Policy Start Date.");
+        row.find(".staff_policy_date").focus();
+        return;
+    }
+
+    // Validate premium amount
+    if (!row.find(".staff_premium_input").val() || premium_amount <= 0) {
+        swalError("Warning", "Please enter a valid Premium Amount.");
+        row.find(".staff_premium_input").focus();
+        return;
+    }
+
+    $.ajax({
+        url: "api/group_insurance_files/add_insurance_staff.php",
+        type: "POST",
+        data: {
+            group_insurance_id: group_insurance_id,
+            staff_id: staff_id,
+            nominee_id: nominee_id,
+            policy_start_date: policy_start_date,
+            premium_amount: premium_amount
+        },
+        success: function (response) {
+
+            response = $.trim(response);
+
+            if (response == 1) {
+                swalSuccess("Staff added successfully");
+                editGroupInsuranceData(group_insurance_id);
+
+            } else if (response == 3) {
+                swalError("Staff is already included in this insurance.");
+                editGroupInsuranceData(group_insurance_id);
+
+            } else {
+                swalError("Failed to add staff");
             }
-        });
+        },
+        error: function () {
+            swalError("Error", "Unable to add staff!");
+        }
     });
+
+});
 
     // Document End
 });
@@ -459,6 +483,7 @@ function swapTableAndCreation() {
         $(".addgroupBtn").show();
         $("#group_insurance_content").hide();
         $(".backBtn").hide();
+        getGroupInsuranceTable();
     }
 }
 async function getCompanyName() {
@@ -554,8 +579,12 @@ async function loadStaffData(group_insurance_id = 0, savedStaffData = []) {
     let company_id = $("#company_name").val();
     let branch_id = $("#branch_name").val() || [];
     let dept_id = $("#department_name").val() || [];
+
     let policy_start_date = $("#pol_start_date").val();
+    let policy_end_date = $("#pol_end_date").val();
+
     let master_premium_amount = parseFloat($("#premium_amount").val()) || 0;
+
     StaffList = [];
 
     if (!company_id) return;
@@ -563,14 +592,16 @@ async function loadStaffData(group_insurance_id = 0, savedStaffData = []) {
     let includedStaff = {};
 
     if (group_insurance_id && savedStaffData.length > 0) {
+
         savedStaffData.forEach(function (staff) {
             includedStaff[staff.staff_id] = staff;
         });
+
     }
 
     let isEditMode = group_insurance_id > 0;
-
     try {
+
         const response = await $.ajax({
             url: "api/group_insurance_files/get_insurance_staff.php",
             type: "POST",
@@ -585,10 +616,17 @@ async function loadStaffData(group_insurance_id = 0, savedStaffData = []) {
         StaffList = response || [];
 
         let tbody = $("#staff_info_table tbody");
+
         tbody.empty();
 
         if (StaffList.length === 0) {
-            tbody.append(`<tr><td colspan="13" class="text-center">No Staff Found</td></tr>`);
+
+            tbody.append(`
+                <tr>
+                    <td colspan="13" class="text-center">No Staff Found</td>
+                </tr>
+            `);
+
             return;
         }
 
@@ -599,82 +637,191 @@ async function loadStaffData(group_insurance_id = 0, savedStaffData = []) {
 
             let savedStaff = includedStaff[staff.id] || null;
 
+            // Nominee dropdown
             let nomineeOptions = `<option value="">Select Nominee</option>`;
 
             if (staff.family_members && staff.family_members.length > 0) {
+
                 staff.family_members.forEach(function (family) {
+
                     nomineeOptions += `
-                        <option value="${family.id}" ${savedStaff && savedStaff.nominee_id == family.id ? 'selected' : ''}>
+                        <option value="${family.id}"
+                            ${savedStaff && savedStaff.nominee_id == family.id ? 'selected' : ''}>
                             ${family.fam_name} (${family.fam_relationship})
-                        </option>`;
+                        </option>
+                    `;
+
                 });
+
             } else {
-                nomineeOptions += `<option value="" disabled>No Family Members Found</option>`;
+
+                nomineeOptions += `
+                    <option value="" disabled>No Family Members Found</option>
+                `;
+
             }
 
             let staffStatus = staff.status == 1 ? "Active" : "Inactive";
 
+            // Existing employee: retain saved values
+            // New employee: show individual inputs
+
             let rowPremium = savedStaff
                 ? parseFloat(savedStaff.premium_amount) || 0
-                : master_premium_amount;
+                : 0;
+
+            let rowPolicyDate = savedStaff
+                ? (savedStaff.policy_start_date || policy_start_date)
+                : '';
+
+            let policyDateColumn = "";
+            let premiumColumn = "";
+
+            if (savedStaff || !isEditMode) {
+
+                // Already included employee
+                policyDateColumn = formatDate(rowPolicyDate);
+
+                if (!isEditMode && !savedStaff) {
+                    rowPremium = master_premium_amount;
+                    rowPolicyDate = policy_start_date;
+                    policyDateColumn = formatDate(rowPolicyDate);
+                }
+
+                premiumColumn = rowPremium.toFixed(2);
+
+            } else {
+
+                // Employee not yet added: show date input
+                policyDateColumn = `
+                    <input type="date"
+                        class="form-control staff_policy_date"
+                        data-staff-id="${staff.id}"
+                        min="${policy_start_date}"
+                        max="${policy_end_date}"
+                        value="">
+                `;
+
+                // Employee not yet added: show editable premium input
+                premiumColumn = `
+                    <input type="number"
+                        class="form-control staff_premium_input"
+                        data-staff-id="${staff.id}"
+                        value=""
+                        min="0"
+                        step="0.01"
+                        placeholder="Premium">
+                `;
+
+            }
 
             let action = "";
 
             if (!isEditMode) {
+
                 action = "Included";
+
                 totalPremiumAmount += rowPremium;
                 totalStaffCount++;
+
             } else if (savedStaff) {
+
                 action = "Included";
+
                 totalPremiumAmount += rowPremium;
                 totalStaffCount++;
+
             } else {
+
                 action = `
-                    <button type="button" class="btn btn-sm btn-success add_insurance_staff"
+                    <button type="button"
+                        class="btn btn-sm btn-success add_insurance_staff"
                         data-staff-id="${staff.id}">
                         Add
-                    </button>`;
+                    </button>
+                `;
+
             }
 
             let row = `
-                <tr data-staff-id="${staff.id}" data-included="${savedStaff ? 1 : (!isEditMode ? 1 : 0)}">
+                <tr data-staff-id="${staff.id}"
+                    data-included="${savedStaff ? 1 : (!isEditMode ? 1 : 0)}">
+
                     <td>${index + 1}</td>
+
                     <td>${staff.staff_name || ''}</td>
+
                     <td>${staff.branch_name || ''}</td>
+
                     <td>${staff.department_name || ''}</td>
+
                     <td>${staff.team_name || ''}</td>
+
                     <td>${formatDate(staff.joining_date)}</td>
-                    <td>${formatDate(policy_start_date)}</td>
+
+                    <td class="policy_start_date">
+                        ${policyDateColumn}
+                    </td>
+
                     <td>${formatDate(staff.relieve_date)}</td>
+
                     <td>${staffStatus}</td>
+
                     <td>
-                        <select class="form-control nominee_select" data-staff-id="${staff.id}">
+                        <select class="form-control nominee_select"
+                            data-staff-id="${staff.id}">
                             ${nomineeOptions}
                         </select>
                     </td>
-                    <td class="premium_amount">${rowPremium}</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-info view_staff_profile"
-                            data-staff-id="${staff.id}">View</button>
+
+                    <td class="premium_amount">
+                        ${premiumColumn}
                     </td>
-                    <td class="staff_action">${action}</td>
-                </tr>`;
+
+                    <td>
+                        <button type="button"
+                            class="btn btn-sm btn-info view_staff_profile"
+                            data-staff-id="${staff.id}">
+                            View
+                        </button>
+                    </td>
+
+                    <td class="staff_action">
+                        ${action}
+                    </td>
+
+                </tr>
+            `;
 
             tbody.append(row);
+
         });
 
+        // Total row
         tbody.append(`
             <tr class="font-weight-bold total_row">
-                <td colspan="10" class="text-right"><strong>Total (${totalStaffCount} Staff)</strong></td>
-                <td><strong>${totalPremiumAmount}</strong></td>
+
+                <td colspan="10" class="text-right">
+                    <strong>Total (${totalStaffCount} Staff)</strong>
+                </td>
+
+                <td>
+                    <strong>${totalPremiumAmount.toFixed(2)}</strong>
+                </td>
+
                 <td colspan="2"></td>
+
             </tr>
         `);
 
     } catch (error) {
+
         console.error("Error loading staff:", error);
+
         swalError("Error", "Unable to load staff details!");
+
     }
+
 }
 
 function disableFunction() {

@@ -657,60 +657,68 @@ function getDirectorName(company_id, selectedDirectorId = "") {
 }
 
 // Build hierarchy tree
+
 function buildHierarchyTree(node) {
-  let html = `
-          <div class="hierarchy-node-wrapper">
 
-              <div class="hierarchy-node">
+    let count = Number(node.children_count || 0);
 
-                  <div class="staff-name">
-                      ${escapeHtml(node.staff_name || "")}
-                  </div>
+    let html = `
+        <div class="hierarchy-node-wrapper">
 
-                  <div class="designation">
-                      ${escapeHtml(node.designation_name || "")}
-                  </div>
-      `;
+            <div class="hierarchy-node">
 
-  if (node.branch_name || node.department_name || node.team_name) {
-    html += `
-              <div class="staff-info">
-                  ${escapeHtml(node.branch_name || "")}
-                  ${node.department_name ? " - " + escapeHtml(node.department_name) : ""}
-                  ${node.team_name ? " - " + escapeHtml(node.team_name) : ""}
-              </div>
-          `;
-  }
+                <div class="staff-name">
+                    ${escapeHtml(node.staff_name || "")}
+                     ${count > 0 ? `<span class="staff-count">(${count})</span>` : ""}
+                </div>
 
-  html += `</div>`;
+                <div class="designation">
+                    ${escapeHtml(node.designation_name || "")}
+                </div>
+    `;
 
-  /*
-   * ==========================================================
-   * CHILDREN
-   * ==========================================================
-   */
+    if (node.branch_name || node.department_name || node.team_name) {
 
-  if (node.children && node.children.length > 0) {
-    html += `
-              <div class="hierarchy-children">
-          `;
-
-    node.children.forEach(function (child) {
-      html += `
-                  <div class="hierarchy-child">
-                      ${buildHierarchyTree(child)}
-                  </div>
-              `;
-    });
+        html += `
+            <div class="staff-info">
+                ${escapeHtml(node.branch_name || "")}
+                ${node.department_name ? " - " + escapeHtml(node.department_name) : ""}
+                ${node.team_name ? " - " + escapeHtml(node.team_name) : ""}
+            </div>
+        `;
+    }
 
     html += `</div>`;
-  }
 
-  html += `
-          </div>
-      `;
+    /*
+     * ==========================================================
+     * CHILDREN
+     * ==========================================================
+     */
 
-  return html;
+    if (node.children && node.children.length > 0) {
+
+        html += `
+            <div class="hierarchy-children">
+        `;
+
+        node.children.forEach(function (child) {
+
+            html += `
+                <div class="hierarchy-child">
+                    ${buildHierarchyTree(child)}
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+    }
+
+    html += `
+        </div>
+    `;
+
+    return html;
 }
 
 // Escape HTML

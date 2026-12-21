@@ -31,7 +31,7 @@ $column = array(
     'sc.pt_available',
     'oc.total_ctc',
     'u.user_name',
-    'oc.effective_from',
+    'oc.effective_from'
 );
 
 
@@ -41,6 +41,7 @@ $query = "SELECT
             sc.staff_name,
             sc.joining_date,
             sc.relieve_date,
+            oc.id AS occupation_id,
             oc.pf_available,
             oc.esi_available,
             oc.pt_available,
@@ -69,7 +70,8 @@ $query = "SELECT
           LEFT JOIN occupation_info oc 
                  ON oc.staff_profile_id = sc.id
 
-          LEFT JOIN users u ON u.id = oc.insert_login_id
+          LEFT JOIN users u 
+                 ON u.id = oc.insert_login_id
 
           LEFT JOIN branch_creation bc 
                  ON oc.branch_id = bc.id
@@ -86,33 +88,25 @@ $query = "SELECT
           WHERE sc.id = '$staff_id'
 ";
 
-
 /* Status Filter */
 if ($status != '') {
-
     $query .= " AND sc.status = '$status' ";
 }
 
-
 /* Company Filter */
 if ($company_id != '') {
-
     $query .= " AND sc.company_id = '$company_id' ";
 }
 
-
 /* Department Filter */
 if ($department_id != '') {
-
     $query .= " AND oc.department = '$department_id' ";
 }
 
 /* Branch Filter */
 if ($branch_id != '') {
-
     $query .= " AND oc.branch_id = '$branch_id' ";
 }
-
 
 /* Search */
 if (isset($_POST['search']) && $_POST['search'] != "") {
@@ -151,10 +145,8 @@ if (isset($_POST['order'])) {
 $query1 = '';
 
 if ($_POST['length'] != -1) {
-
     $query1 = " LIMIT " . $_POST['start'] . "," . $_POST['length'];
 }
-
 
 /* Execute */
 $statement = $pdo->prepare($query);
@@ -174,7 +166,8 @@ $sno = $_POST['start'] + 1;
 foreach ($result as $row) {
 
     $sub_array = array();
-    $sub_array[] = $sno++; 
+
+    $sub_array[] = $sno++;
     $sub_array[] = $row['branch_name'];
     $sub_array[] = $row['department_name'];
     $sub_array[] = $row['team_name'];

@@ -131,7 +131,7 @@
                                 </div>
                                 <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12" id="pf_wage_div" style="display:none;">
                                     <div class="form-group">
-                                        <label for="pf_wage_limit">PF Wage Limit</label><span class="text-danger">*</span>
+                                        <label for="pf_wage_limit">PF Calculation Limit</label><span class="text-danger">*</span>
                                         <input type="number" class="form-control" id="pf_wage_limit" name="pf_wage_limit" placeholder="Enter PF Wage Limit" tabindex="10">
                                     </div>
                                 </div>
@@ -159,13 +159,13 @@
                                 </div>
                                 <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 esi_apply">
                                     <div class="form-group">
-                                        <label for="employee_share">Employee Share</label> <span class="text-danger">(0% - 20%)</span>
+                                        <label for="employee_share">Employee Contribution</label> <span class="text-danger">(0% - 20%)</span>
                                         <input type="number" class="form-control" id="employee_share" name="employee_share" placeholder="Enter Employee Share" tabindex="12">
                                     </div>
                                 </div>
                                 <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 esi_apply">
                                     <div class="form-group">
-                                        <label for="employer_share">Employer Share</label> <span class="text-danger">(0% - 20%)</span>
+                                        <label for="employer_share">Employer Contribution</label> <span class="text-danger">(0% - 20%)</span>
                                         <input type="number" class="form-control" id="employer_share" name="employer_share" placeholder="Enter Employer Share" tabindex="13">
                                     </div>
                                 </div>
@@ -190,7 +190,7 @@
                     </div>
                 </div>
 
-                <div class="col-12" id="profesional_tax_div">
+                <!-- <div class="col-12" id="profesional_tax_div">
                     <div class="card">
                         <div class="card-header">
                             <div class="card-title">Professional Tax Info</div>
@@ -207,7 +207,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                <!-- <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 professional_tax_apply">
+                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 professional_tax_apply">
                                     <div class="form-group">
                                         <label for="calculation_type">Calculation Type</label>
                                         <select class="form-control" id="calculation_type" name="calculation_type" tabindex="17">
@@ -228,11 +228,11 @@
                                         <label for="slab">Slab</label>
                                         <input type="number" class="form-control" id="slab" name="slab" placeholder="Enter Slab" tabindex="19">
                                     </div>
-                                </div> -->
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> -->
 
                 <div class="col-md-12 ">
                     <div class="text-right">

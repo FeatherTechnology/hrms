@@ -31,6 +31,7 @@ $staff_type = $_POST['staff_type'];
 $esi_available     = $_POST['esi_available'];
 $pt_available     = $_POST['pt_available'];
 $pf_available     = $_POST['pf_available'];
+// $staff_pf_limit = $_POST['staff_pf_limit'] ?? '';
 
 /* ===============================
    GET LAST OCCUPATION INFO

@@ -61,7 +61,7 @@
                     <h5 class="card-title">Attendance Report</h5>
                 </div>
                 <div class="card-body">
-                    <div id="attendance_table_div" class="table-divs" style="overflow-x: auto;">
+                    <div id="attendance_table_div" class="table-divs">
                         <table id="attendance_table" class="table table-bordered table-striped">
                             <thead id="att_head"></thead>
                         </table>
