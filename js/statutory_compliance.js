@@ -96,24 +96,6 @@ $('#employer_pf, #pension').on('input change', function () {
     }
   });
 
-  // $("#professional_tax_applicable").on("change", function () {
-  //   var professional_tax_applicable = $(this).val();
-
-  //   if (professional_tax_applicable === "2") {
-  //     $(".professional_tax_apply")
-  //       .find("select")
-  //       .val("")
-  //       .prop("disabled", true);
-  //     $("#percentage_div").hide().find("input").val("");
-  //     $("#slab_div").hide().find("input").val("");
-
-  //     $("#profesional_tax_div input").css("border", "1px solid #cecece");
-  //     $("#profesional_tax_div select").css("border", "1px solid #cecece");
-  //   } else {
-  //     $(".professional_tax_apply").find("select").prop("disabled", false);
-  //   }
-  // });
-
   /* --- Submit Statutory Compliance Creation --- */
   $("#submit_statutory_compliance").click(function (event) {
     event.preventDefault();
@@ -133,7 +115,6 @@ $('#employer_pf, #pension').on('input change', function () {
     let employer_share = $("#employer_share").val();
     let apply_esi_wage_limit = $("#apply_esi_wage_limit").val();
     let esi_wage_limit = $("#esi_wage_limit").val();
-    let professional_tax_applicable = $("#professional_tax_applicable").val();
     // let calculation_type = $("#calculation_type").val();
     // let percentage = $("#percentage").val();
     // let slab = $("#slab").val();
@@ -161,21 +142,6 @@ $('#employer_pf, #pension').on('input change', function () {
         data.push("esi_wage_limit");
       }
     }
-    // Professional Tax Validation
-    // if (professional_tax_applicable == "1") {
-    //   data.push("calculation_type");
-
-    //   // Percentage Method
-    //   if (calculation_type == "1") {
-    //     data.push("percentage");
-    //   }
-
-    //   // Slab Method
-    //   else if (calculation_type == "2") {
-    //     data.push("slab");
-    //   }
-    // }
-
     var isValid = true;
     data.forEach(function (entry) {
       var fieldIsValid = validateField($("#" + entry).val(), entry);
@@ -207,7 +173,6 @@ $('#employer_pf, #pension').on('input change', function () {
               employer_share,
               apply_esi_wage_limit,
               esi_wage_limit,
-              professional_tax_applicable,
               // calculation_type,
               // percentage,
               // slab,
@@ -272,9 +237,7 @@ $('#employer_pf, #pension').on('input change', function () {
       $("#employer_share").val(response[0].employer_share);
       $("#apply_esi_wage_limit").val(response[0].apply_esi_wage_limit);
       $("#esi_wage_limit").val(response[0].esi_wage_limit);
-      $("#professional_tax_applicable").val(
-        response[0].professional_tax_applicable,
-      );
+
       $("#calculation_type").val(response[0].calculation_type);
 
       if (response[0].calculation_type == 1) {
@@ -319,15 +282,6 @@ $('#employer_pf, #pension').on('input change', function () {
       } else {
         $(".esi_apply").find("input").prop("readonly", false);
         $(".esi_apply").find("select").prop("disabled", false);
-      }
-
-      if (response[0].professional_tax_applicable == 2) {
-        $(".professional_tax_apply")
-          .find("select")
-          .val("")
-          .prop("disabled", true);
-      } else {
-        $(".professional_tax_apply").find("select").prop("disabled", false);
       }
     } catch (error) {
       console.error("Failed to fetch branch data:", error);

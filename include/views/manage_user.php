@@ -352,6 +352,16 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="col-sm-4 col-md-4 col-lg-4">
+                                    <div class="form-group">
+                                        <label for="attendance_access">Attendance Access</label><span class="text-danger">*</span>
+                                        <select class="form-control" id="attendance_access" name="attendance_access" tabindex="21">
+                                            <option value="">Select Attendance Access</option>
+                                            <option value="1">YES</option>
+                                            <option value="2">NO</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

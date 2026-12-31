@@ -344,11 +344,11 @@ foreach ($result as $row) {
     $sub_array[] = $row['staff_id'];
     $sub_array[] = $row['staff_name'];
     $sub_array[] = $row['place'];
-    $sub_array[] = $row['company_name'];
-    $sub_array[] = $row['branch_name'];
-    $sub_array[] = $row['department_name'];
-    $sub_array[] = $row['team_name'];
     $sub_array[] = $row['designation'];
+    $sub_array[] = $row['team_name'];
+    $sub_array[] = $row['department_name'];
+    $sub_array[] = $row['branch_name'];
+    $sub_array[] = $row['company_name'];
     $sub_array[] = $row['mobile1'];
 
     $exit_message = '';

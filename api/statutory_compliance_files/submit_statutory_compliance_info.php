@@ -31,7 +31,6 @@ $employee_share                = $_POST['employee_share'];
 $employer_share                = $_POST['employer_share'];
 $apply_esi_wage_limit          = $_POST['apply_esi_wage_limit'];
 $esi_wage_limit                = $_POST['esi_wage_limit'];
-$professional_tax_applicable   = $_POST['professional_tax_applicable'];
 // $calculation_type              = $_POST['calculation_type'];
 // $percentage                    = $_POST['percentage'];
 // $slab                          = $_POST['slab'];
@@ -60,7 +59,6 @@ if (!empty($statutory_compliance_id)) {
             employer_share = ?,
             apply_esi_wage_limit = ?,
             esi_wage_limit = ?,
-            professional_tax_applicable = ?,
             update_login_id = ?,
             updated_date = NOW()
         WHERE id = ?
@@ -82,7 +80,6 @@ if (!empty($statutory_compliance_id)) {
         $employer_share,
         $apply_esi_wage_limit,
         $esi_wage_limit,
-        $professional_tax_applicable,
         $user_id,
         $statutory_compliance_id
     ]);
@@ -110,12 +107,11 @@ if (!empty($statutory_compliance_id)) {
             employer_share,
             apply_esi_wage_limit,
             esi_wage_limit,
-            professional_tax_applicable, 
             insert_login_id
         )
         VALUES
         (
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         )
     ");
 
@@ -135,7 +131,6 @@ if (!empty($statutory_compliance_id)) {
         $employer_share,
         $apply_esi_wage_limit,
         $esi_wage_limit,
-        $professional_tax_applicable,
         $user_id
     ]);
 
