@@ -26,9 +26,16 @@ $qry = $pdo->query("
         oi.assigned_branches,
         oi.pf_available,
         oi.esi_available,
-        oi.pt_available
+        oi.pt_available,
+        cc.company_name,
+        bc.branch_name,
+        dc.department_name,
+        dsc.designation as designation_name,
+        tc.team_name,
+        oi.id as occ_id
 
     FROM staff_creation sc
+    
 
     LEFT JOIN occupation_info oi 
         ON oi.id = (
@@ -36,6 +43,15 @@ $qry = $pdo->query("
             FROM occupation_info
             WHERE staff_profile_id = sc.id AND effective_from <= NOW()
         )
+    LEFT JOIN company_creation cc on cc.id = oi.company_id 
+
+    LEFT JOIN branch_creation bc  ON bc.id = oi.branch_id
+
+    LEFT JOIN department_creation dc  ON dc.id = oi.department
+
+    LEFT JOIN designation_creation dsc  ON dsc.id = oi.designation
+
+    LEFT JOIN team_name_creation tc  ON tc.id = oi.team
 
     WHERE sc.id = '$id'
 ");
@@ -73,4 +89,3 @@ echo json_encode([
 ]);
 
 $pdo = null;
-?>

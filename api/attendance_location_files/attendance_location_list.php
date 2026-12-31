@@ -27,6 +27,7 @@ $current_user = $user_stmt->fetch(PDO::FETCH_ASSOC);
 $my_staff_id = $current_user['staff_name_id'] ?? 0;
 $user_type   = $current_user['user_type'] ?? 0;
 $director_id = $current_user['director_name'] ?? 0;
+$select_off_type = [1 => 'Branch', 2 => 'Anywhere', 3 => 'Multiple Branch'];
 
 
 /* =========================================================
@@ -36,14 +37,13 @@ $column = array(
     'oi.id',
     'sc.staff_id',
     'sc.staff_name',
+    'des.designation',
+    'tc.team_name',
     'dc.department_name',
     'bc.branch_name',
-    'bcs.branch_name',
-    'lam.from_date',
-    'lam.to_date',
-    'lam.no_of_days',
-    'lam.reason',
-    'lam.lattitude_longitude',
+    'cc.company_name',
+    'oi.off_type',
+    'assigned_branch_name',
     'oi.id'
 );
 
@@ -54,44 +54,25 @@ $column = array(
 $base_query = "
     FROM occupation_info oi
 
+    LEFT JOIN company_creation cc 
+        ON oi.company_id = cc.id 
+
     LEFT JOIN branch_creation bc 
         ON oi.branch_id = bc.id 
 
     LEFT JOIN department_creation dc 
         ON oi.department = dc.id 
 
+    LEFT JOIN team_name_creation tc 
+        ON tc.id = oi.team
+
+LEFT JOIN designation_creation des
+    ON des.id = oi.designation
+
     LEFT JOIN staff_creation sc 
         ON oi.staff_profile_id = sc.id
 
-    LEFT JOIN designation_creation des 
-        ON oi.designation = des.id
-
-    LEFT JOIN location_access_mapping lam 
-        ON lam.id = (
-            SELECT id 
-            FROM location_access_mapping 
-            WHERE staff_profile_id = oi.staff_profile_id 
-              AND status = 0
-              AND (
-                    CURDATE() BETWEEN from_date AND to_date 
-                    OR from_date >= CURDATE()
-              )
-            ORDER BY 
-                CASE 
-                    WHEN CURDATE() BETWEEN from_date AND to_date 
-                    THEN 0 
-                    ELSE 1 
-                END,
-                from_date ASC 
-            LIMIT 1
-        )
-
-    LEFT JOIN branch_creation bcs 
-        ON lam.assigned_branch = bcs.id
-
-    WHERE (oi.off_type = 1 OR oi.off_type = 3)
-
-      AND oi.id IN (
+    WHERE  oi.id IN (
           SELECT MAX(id) 
           FROM occupation_info 
           WHERE effective_from <= NOW()
@@ -210,15 +191,23 @@ if (isset($_POST['search']) && $_POST['search'] != "") {
 
     $search = trim($_POST['search']);
 
-    $base_query .= "
-        AND (
-            sc.staff_id LIKE '$search%'
-            OR sc.staff_name LIKE '%$search%'
-            OR dc.department_name LIKE '%$search%'
-            OR bc.branch_name LIKE '%$search%'
-            OR bcs.branch_name LIKE '%$search%'
+$base_query .= "
+    AND (
+        sc.staff_id LIKE '$search%'
+        OR sc.staff_name LIKE '%$search%'
+        OR dc.department_name LIKE '%$search%'
+        OR bc.branch_name LIKE '%$search%'
+        OR EXISTS (
+            SELECT 1
+            FROM branch_creation bc2
+            WHERE FIND_IN_SET(
+                bc2.id,
+                REPLACE(oi.assigned_branches, ' ', '')
+            )
+            AND bc2.branch_name LIKE '%$search%'
         )
-    ";
+    )
+";
 }
 
 
@@ -285,17 +274,32 @@ if (
 $main_sql = "
     SELECT 
         oi.id,
+        oi.off_type,
+        oi.assigned_branches,
+        tc.team_name,
         sc.staff_id,
         sc.staff_name,
+        sc.id as staff_prof_id,
         dc.department_name,
+        des.designation,
         bc.branch_name,
-        bcs.branch_name AS assigned_branch_name,
-        lam.from_date,
-        lam.to_date,
-        lam.no_of_days,
-        lam.reason,
-        lam.lattitude_longitude,
-        oi.staff_profile_id
+       CASE
+    WHEN oi.off_type = 3 THEN (
+        SELECT GROUP_CONCAT(
+            bc2.branch_name
+            ORDER BY bc2.id
+            SEPARATOR ', '
+        )
+        FROM branch_creation bc2
+        WHERE FIND_IN_SET(
+            bc2.id,
+            REPLACE(oi.assigned_branches, ' ', '')
+        )
+    )
+    ELSE ''
+END AS assigned_branch_name,
+        oi.staff_profile_id,
+        cc.company_name
 
     " . $base_query . "
 
@@ -328,40 +332,22 @@ foreach ($result as $row) {
 
     $sub_array[] = $row['staff_name'];
 
+    $sub_array[] = $row['designation'];
+
+    $sub_array[] = $row['team_name'];
+
     $sub_array[] = $row['department_name'];
-
     $sub_array[] = $row['branch_name'];
-
+    $sub_array[] = $row['company_name'];
+    $sub_array[] = $select_off_type[$row['off_type']];
     $sub_array[] = $row['assigned_branch_name'];
-
-    $sub_array[] =
-        !empty($row['from_date'])
-        ? date('d-m-Y', strtotime($row['from_date']))
-        : '';
-
-    $sub_array[] =
-        !empty($row['to_date'])
-        ? date('d-m-Y', strtotime($row['to_date']))
-        : '';
-
-    $sub_array[] = $row['no_of_days'];
-      $reason = '';
-
-    if (!empty($row['reason'])) {
-        $reason = "<a href='#' class='loc_reason' data-toggle='modal' data-target='#reasonModal' data-reason='" . htmlspecialchars($row['reason'], ENT_QUOTES) . "'>
-                    <span class='icon-eye' style='font-size: 12px; position: relative; top: 2px;'></span>
-                </a>";
-    }
-
-    $sub_array[] = $reason;
-    $sub_array[] = $row['lattitude_longitude'];
 
     $sub_array[] = "
         <span 
             class='icon-border_color locationActionBtn'
             data-id='" . $row['id'] . "'
-            data-staff-profile-id='" . $row['staff_profile_id'] . "'
-        ></span>
+            data-staff_prof_id='" . $row['staff_prof_id'] . "'
+        data-toggle='modal'  data-target='#edit_staff_attendance_location' ></span>
     ";
 
     $data[] = $sub_array;

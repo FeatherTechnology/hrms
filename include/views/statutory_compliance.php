@@ -190,50 +190,6 @@
                     </div>
                 </div>
 
-                <!-- <div class="col-12" id="profesional_tax_div">
-                    <div class="card">
-                        <div class="card-header">
-                            <div class="card-title">Professional Tax Info</div>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12">
-                                    <div class="form-group">
-                                        <label for="professional_tax_applicable">Professional Tax Applicable</label>
-                                        <select class="form-control" id="professional_tax_applicable" name="professional_tax_applicable" tabindex="15">
-                                            <option value="">Select Professional Tax Applicable</option>
-                                            <option value="1">Yes</option>
-                                            <option value="2">No</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12 professional_tax_apply">
-                                    <div class="form-group">
-                                        <label for="calculation_type">Calculation Type</label>
-                                        <select class="form-control" id="calculation_type" name="calculation_type" tabindex="17">
-                                            <option value="">Select Calculation Type</option>
-                                            <option value="1">Percentage</option>
-                                            <option value="2">Slab</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12" id="percentage_div" style="display:none;">
-                                    <div class="form-group">
-                                        <label for="percentage">Percentage</label> <span class="text-danger">(0% - 20%)</span>
-                                        <input type="number" class="form-control" id="percentage" name="percentage" placeholder="Enter Percentage" tabindex="18">
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-12" id="slab_div" style="display:none;">
-                                    <div class="form-group">
-                                        <label for="slab">Slab</label>
-                                        <input type="number" class="form-control" id="slab" name="slab" placeholder="Enter Slab" tabindex="19">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> -->
-
                 <div class="col-md-12 ">
                     <div class="text-right">
                         <button type="submit" name="submit_statutory_compliance" id="submit_statutory_compliance" class="btn btn-primary" value="Submit" tabindex="20"><span class="icon-check"></span>&nbsp;Submit</button>

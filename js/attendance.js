@@ -283,7 +283,7 @@ function getAttendanceList(company_id, branch_id, dep_id, date) {
         data: function (data) {
           data.company_id = company_id;
           data.branch_id = branch_id;
-          data.id = dep_id;
+          data.dep_id = dep_id;
           data.date = date;
         },
       },

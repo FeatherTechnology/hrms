@@ -21,7 +21,8 @@ $userStmt = $pdo->prepare("
         u.staff_name_id,
         u.user_type,
         u.director_name,
-        u.director_company
+        u.director_company,
+        u.attendance_access
     FROM users u
     WHERE u.id = ?
 ");
@@ -33,6 +34,7 @@ $my_staff_id      = $userData['staff_name_id'] ?? 0;
 $user_type        = $userData['user_type'] ?? 0;
 $director_id      = $userData['director_name'] ?? 0;
 $director_company = $userData['director_company'] ?? '';
+$user_attendance_access = $userData['attendance_access'] ?? 0;
 
 /* ---------- Column mapping ---------- */
 $columns = [
@@ -411,6 +413,7 @@ $dataQuery = "
         a.insert_login_id,
         oi.shift,
         u.user_name AS updated_by,
+        u.attendance_access,
         eu.user_name AS updated_exit_by
 
     $baseQuery
@@ -444,7 +447,7 @@ $sno = $_POST['start'] + 1;
 
 foreach ($result as $row) {
 
-    if ($selectedMonth == $currentMonth) {
+    if ($selectedMonth == $currentMonth && $user_attendance_access  == '1') {
         $editBtn = "<span class='icon-border_color edit_add'
                         data-id='{$row['stf_id']}'
                         data-att_id='{$row['att_id']}'></span>";

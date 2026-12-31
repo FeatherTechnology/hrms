@@ -70,11 +70,11 @@
                             <th>Staff ID</th>
                             <th>Staff Name</th>
                             <th>Area</th>
-                            <th>Company</th>
-                            <th>Branch</th>
-                            <th>Department</th>
-                            <th>Team</th>
                             <th>Designation</th>
+                            <th>Team</th>
+                            <th>Department</th>
+                            <th>Branch</th>
+                            <th>Company</th>
                             <th>Mobile</th>
                             <th>Exit Status</th>
                             <th>Suspension</th>
